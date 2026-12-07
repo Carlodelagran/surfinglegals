@@ -3,6 +3,7 @@
  * It does not file an IMPI action or determine registrability.
  */
 import {launch} from "@cloudflare/playwright";
+import {diagnoseMarcanet2} from "./diagnostico-marcanet2.mjs";
 import {REFERENCE,queryFromInput,allowedQuery,officialPage,verifyRows}
   from "./validation.mjs";
 
@@ -96,12 +97,16 @@ export default {
   if(u.pathname==="/health"&&request.method==="GET")
     return respond({ok:true,estado:"piloto_cerrado",busqueda_referencia:REFERENCE.marca,
       disponibilidad:"no confirma acceso del IMPI ni configuración del navegador"});
-  if(u.pathname!=="/internal/consulta"||request.method!=="POST")
+  if(!["/internal/consulta","/internal/diagnostico-marcanet2"].includes(u.pathname)||request.method!=="POST")
     return respond({ok:false,error:"not_found"},404);
   if(!env.SL_IMPI_PILOT_KEY||!env.BROWSER)
     return respond({ok:false,error:"disabled"},503);
   if(request.headers.get("authorization")!=="Bearer "+env.SL_IMPI_PILOT_KEY)
     return respond({ok:false,error:"forbidden"},403);
+  if(u.pathname==="/internal/diagnostico-marcanet2"){
+    try{return respond(await diagnoseMarcanet2(env));}
+    catch(e){console.error("IMPI2 diagnostic:",String(e?.message||e));return respond({ok:false,error:"diagnostico_no_confirmado"},503);}
+  }
   if(!request.headers.get("content-type")?.toLowerCase().startsWith("application/json"))
     return respond({ok:false,error:"invalid_content_type"},415);
   if(Number(request.headers.get("content-length")||0)>1000)
