@@ -61,6 +61,12 @@ export async function onRequestPost({request,env}){
         "fila_no_verificada","expediente_repetido","tiempo_agotado","consulta_no_confirmada"];
       if(known.includes(issue?.codigo))return reply({ok:false,codigo:issue.codigo,
         fase:typeof issue.fase==="string"&&["iniciando_navegador","navegacion","denominacion","clase","buscar","espera_conteo","tabla","lectura","validacion","desconocida"].includes(issue.fase)?issue.fase:"desconocida",
+        detalle_fila:issue.codigo==="fila_no_verificada"&&issue.detalle_fila&&
+          ["orden","expediente","denominacion","clase","desconocido"].includes(issue.detalle_fila.campo)
+          ?{campo:issue.detalle_fila.campo,
+            fila:Number.isInteger(issue.detalle_fila.fila)?issue.detalle_fila.fila:null,
+            clase_listada:String(issue.detalle_fila.clase_listada||"").slice(0,85),
+            expediente:String(issue.detalle_fila.expediente||"").slice(0,20)}:null,
         mensaje:"La búsqueda no pudo validarse en MARCANET. Intenta nuevamente."},503);
     }
     return disabled();
