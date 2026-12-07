@@ -22,16 +22,22 @@ function validateCapture(snapshot,query){
  return true;
 }
 export async function searchMarcanet2(env,query){
- const browser=await launch(env.BROWSER);
+ let fase="inicio";
+ let browser;
  try{
+  fase="iniciando_navegador";
+  browser=await launch(env.BROWSER);
+  fase="navegacion";
   const page=await browser.newPage();
   const response=await page.goto(FORM_URL,{waitUntil:"domcontentloaded",timeout:45000});
   if(response?.status()!==200||!/^https:\/\/marcanet2\.impi\.gob\.mx(?:\/|$)/.test(page.url()))
     throw Error("origen_no_confirmado");
+  fase="denominacion";
   const input=page.locator('input[formcontrolname="search"]');
   await input.waitFor({state:"visible",timeout:25000});
   await input.fill(query.marca);
   if((await input.inputValue()).trim()!==query.marca)throw Error("marca_no_confirmada");
+  fase="clase";
   await page.locator('mat-select[formcontrolname="clase"]').click({timeout:15000});
   const options=page.locator("mat-option");
   await options.first().waitFor({state:"visible",timeout:15000});
@@ -43,7 +49,9 @@ export async function searchMarcanet2(env,query){
   // Use one official results page, at most 30 rows; avoid pagination assumptions.
   const btn=page.locator("button.btn-search");
   if(await btn.isDisabled())throw Error("boton_deshabilitado");
+  fase="buscar";
   await btn.click({timeout:15000});
+  fase="espera_conteo";
   await page.waitForFunction((expected)=>{
     const text=document.body?.innerText||"";
     const term=text.toLocaleUpperCase("es-MX").includes(("Búsqueda: "+expected.marca).toLocaleUpperCase("es-MX"));
@@ -55,6 +63,7 @@ export async function searchMarcanet2(env,query){
     return match?Number(match[1]):null;
   });
   if(!Number.isSafeInteger(announced))throw Error("conteo_no_confirmado");
+  fase="tabla";
   if(announced>0){
     const sizeSelect=page.locator(".pagination-tools .page-size-selector select");
     if(await sizeSelect.count()!==1)throw Error("selector_tamano_ambiguo");
@@ -66,6 +75,7 @@ export async function searchMarcanet2(env,query){
       return document.querySelectorAll("table tbody tr").length===Math.min(Number(m[1]),30);
     },null,{timeout:20000});
   }
+  fase="lectura";
   const snapshot=await page.evaluate(()=>{
     const body=document.body?.innerText||"";
     const count=body.match(/Se encontraron\s+([0-9]+)\s+similitudes/i);
@@ -90,6 +100,7 @@ export async function searchMarcanet2(env,query){
       pageCount:pagination?Number(pagination[2]):null,
       filters,rows};
   });
+  fase="validacion";
   validateCapture(snapshot,query);
   return {ok:true,schema:"sl.impi.captura.navegador.v2",
     fuente:"MARCANET 2.0 — IMPI",fuente_url:page.url(),
@@ -98,5 +109,8 @@ export async function searchMarcanet2(env,query){
     totalidad_verificada:snapshot.total===snapshot.rows.length,paginas_recorridas:1,
     antecedentes:snapshot.rows,
     advertencia:"Consulta fonética preliminar: se muestran hasta 30 antecedentes, aunque el IMPI reporte más. No es una búsqueda exhaustiva ni determina registrabilidad. Los estatus del listado no sustituyen la revisión individual."};
- }finally{await browser.close();}
+ }catch(e){
+  console.error("IMPI2 etapa:",fase,"error:",String(e?.message||e).slice(0,280));
+  throw new Error("fase="+fase+"; "+String(e?.message||e).slice(0,280));
+ }finally{if(browser)await browser.close();}
 }
