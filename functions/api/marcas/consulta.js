@@ -55,12 +55,12 @@ export async function onRequestPost({request,env}){
   if(res.status!==200||!(res.headers.get("content-type")||"").includes("application/json"))
     return disabled();
   const result=await res.json();
-  if(!result||result.ok!==true||result.schema!=="sl.impi.captura.navegador.v1"||
+  if(!result||result.ok!==true||result.schema!=="sl.impi.captura.navegador.v2"||
       result.marca!==query.marca||result.clase!==query.clase||
-      !/^https:\/\/acervomarcas\.impi\.gob\.mx:8181\//.test(result.fuente_url)||
+      !/^https:\/\/marcanet2\.impi\.gob\.mx(?:\/|$)/.test(result.fuente_url)||
       !Array.isArray(result.antecedentes)||!Number.isInteger(result.total_capturado)||
       result.total_capturado!==result.antecedentes.length||
-      result.antecedentes.length>3000)return disabled();
+      result.antecedentes.length>30)return disabled();
   const seen=new Set();
   for(let i=0;i<result.antecedentes.length;i++){
    const a=result.antecedentes[i];
@@ -70,15 +70,19 @@ export async function onRequestPost({request,env}){
       seen.has(String(a.expediente)))return disabled();
    seen.add(String(a.expediente));
   }
+  if(!Number.isSafeInteger(result.total_oficial)||result.total_oficial<result.total_capturado||
+    result.total_capturado!==Math.min(result.total_oficial,30)||
+    result.totalidad_verificada!==(result.total_oficial===result.total_capturado))return disabled();
   return reply({ok:true,marca:query.marca,clase:query.clase,
-    fuente:"MARCANET / IMPI (captura de navegador)",fecha_consulta:result.fecha_consulta,
-    fuente_url:result.fuente_url,total_capturado:result.total_capturado,
+    fuente:"MARCANET 2.0 / IMPI (captura de navegador)",fecha_consulta:result.fecha_consulta,
+    fuente_url:result.fuente_url,total_oficial:result.total_oficial,total_capturado:result.total_capturado,
     totalidad_verificada:result.totalidad_verificada===true,
-    antecedentes:result.antecedentes.slice(0,25).map(a=>({
+    antecedentes:result.antecedentes.slice(0,30).map(a=>({
       orden:a.orden_original,denominacion:String(a.denominacion).slice(0,220),
       expediente:String(a.expediente),registro:String(a.registro||"").slice(0,35),
-      titular:String(a.titular||"").slice(0,300),clase:String(a.clase).slice(0,80)})),
-    advertencia:"Son antecedentes obtenidos por consulta automatizada. No acredita el estado jurídico de cada expediente ni determina registrabilidad."});
+      titular:String(a.titular||"").slice(0,300),clase:String(a.clase).slice(0,80),
+      estatus:String(a.estatus_listado||"").slice(0,75)})),
+    advertencia:"Consulta preliminar: se muestran hasta 30 antecedentes, aunque el IMPI reporte más. No constituye una búsqueda exhaustiva ni un dictamen de registrabilidad."});
  }catch(e){
   console.error("IMPI public gateway:",String(e?.message||e));
   return disabled();
