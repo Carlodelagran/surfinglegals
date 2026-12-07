@@ -8,6 +8,7 @@ export async function probeMarcanet2(env){
  const browser=await launch(env.BROWSER);
  let phase="inicio";
  let selectorDebug=null;
+ let searchButtonDebug=null;
  try{
   const page=await browser.newPage();
   phase="navegacion";
@@ -40,7 +41,24 @@ export async function probeMarcanet2(env){
   const chosen=await page.locator('mat-select[formcontrolname="clase"]').innerText();
   if(!chosen.trim().split(/[^0-9]+/).includes("41"))throw Error("clase_41_no_confirmada");
   phase="buscar";
-  await page.locator("button.btn-search").click({timeout:20000});
+  // mat-select is multiple: selecting an option can leave the overlay open.
+  // Close it using the keyboard, without altering selected filters.
+  await page.keyboard.press("Escape");
+  searchButtonDebug=await page.evaluate(()=>{
+    const b=document.querySelector("button.btn-search");
+    const input=document.querySelector('input[formcontrolname="search"]');
+    const select=document.querySelector('mat-select[formcontrolname="clase"]');
+    return {
+      buttonFound:!!b,disabled:b?.disabled??null,ariaDisabled:b?.getAttribute("aria-disabled")??null,
+      buttonClass:b?.className||"",buttonHtml:b?.outerHTML.slice(0,700)||"",
+      inputValue:input?.value||"",inputValid:input?.getAttribute("aria-invalid")??null,
+      classText:select?.innerText?.trim()||"",classAria:select?.getAttribute("aria-expanded")??null,
+      overlayCount:document.querySelectorAll(".cdk-overlay-pane .mat-mdc-select-panel").length
+    };
+  });
+  if(searchButtonDebug?.disabled||searchButtonDebug?.ariaDisabled==="true")
+    throw Error("boton_buscar_deshabilitado");
+  await page.locator("button.btn-search").click({timeout:12000});
   phase="esperando_resultados";
   // Wait for an actual results surface, never treat a timed-out table as zero matches.
   await page.waitForFunction(()=>{
@@ -73,6 +91,7 @@ export async function probeMarcanet2(env){
  }catch(e){
   return {ok:false,estado:"diagnostico_fallido",fase:phase,
    error:String(e?.message||e).slice(0,240),
-   selector:phase==="seleccion_clase"?selectorDebug:null};
+   selector:phase==="seleccion_clase"?selectorDebug:null,
+   boton:phase==="buscar"?searchButtonDebug:null};
  }finally{await browser.close();}
 }
