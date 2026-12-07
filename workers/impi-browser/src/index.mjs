@@ -139,13 +139,16 @@ export default {
   catch(e){
     console.error("IMPI pilot:",String(e?.message||e));
     const raw=String(e?.message||e);
+    const phases=["iniciando_navegador","navegacion","denominacion","clase",
+      "buscar","espera_conteo","tabla","lectura","validacion"];
+    const phase=phases.find(p=>raw.includes("fase="+p+";"))||"desconocida";
     const codes=["filtros_no_confirmados","paginacion_no_confirmada","pagina_incompleta",
       "selector_tamano_ambiguo","origen_no_confirmado","clase_no_encontrada",
       "boton_deshabilitado","conteo_no_confirmado","total_no_verificado",
       "fila_no_verificada","expediente_repetido"];
     const diagnostico=codes.find(code=>raw.includes(code))||
-      (/timeout|time.*exceeded/i.test(raw)?"tiempo_agotado":"consulta_no_confirmada");
-    return respond({ok:false,error:"consulta_no_confirmada",codigo:diagnostico,
+      (/timeout|timed out|time.*exceeded|waiting failed/i.test(raw)?"tiempo_agotado":"consulta_no_confirmada");
+    return respond({ok:false,error:"consulta_no_confirmada",codigo:diagnostico,fase:phase,
       mensaje:"MARCANET no entregó resultados completos y validados en esta ejecución."},503);
   }
  }
