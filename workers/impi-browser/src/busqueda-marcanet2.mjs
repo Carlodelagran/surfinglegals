@@ -45,17 +45,17 @@ export async function searchMarcanet2(env,query){
   await btn.click({timeout:15000});
   await page.waitForFunction((expected)=>{
     const text=document.body?.innerText||"";
-    return /Se encontraron\\s+[0-9]+\\s+similitudes/i.test(text)&&
+    return /Se encontraron\s+[0-9]+\s+similitudes/i.test(text)&&
       text.includes("Búsqueda: "+expected.marca)&&
       text.includes("Clases: "+expected.clase)&&
-      /Página\\s+1\\s+de\\s+[0-9]+/i.test(text);
+      /Página\s+1\s+de\s+[0-9]+/i.test(text);
   },query,{timeout:45000});
   const sizeSelect=page.locator(".pagination-tools .page-size-selector select");
   if(await sizeSelect.count()!==1)throw Error("selector_tamano_ambiguo");
   await sizeSelect.selectOption("30",{timeout:12000});
   await page.waitForFunction(()=>{
     const body=document.body?.innerText||"";
-    const m=body.match(/Se encontraron\\s+([0-9]+)\\s+similitudes/i);
+    const m=body.match(/Se encontraron\s+([0-9]+)\s+similitudes/i);
     if(!m)return false;
     return document.querySelectorAll("table tbody tr").length===Math.min(Number(m[1]),30);
   },null,{timeout:20000});
