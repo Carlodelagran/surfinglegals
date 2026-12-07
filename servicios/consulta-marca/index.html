@@ -120,15 +120,15 @@ clase.addEventListener("change",()=>{
   ?"Clase "+clase.value+": "+d[0]+". Verifica los productos o servicios específicos antes de solicitar el registro."
   :"Selecciona una clase para conocer su descripción general.";
 });
-const normal=s=>s.toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").replace(/[^a-z0-9 ]/g," ");
+const normal=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9 ]/g," ");
 document.getElementById("sugerir-clases").addEventListener("click",()=>{
  const activity=document.getElementById("actividad").value.trim();
  const msg=document.getElementById("mensaje-clases"),list=document.getElementById("sugerencias-clases");
  list.replaceChildren();list.hidden=true;
- const words=normal(activity).split(/\\s+/).filter(w=>w.length>=4);
+ const words=normal(activity).split(/\s+/).filter(w=>w.length>=4);
  if(!words.length){msg.textContent="Describe primero algún producto o servicio.";return;}
  const scored=catalog.map(([desc,keys],i)=>{
-  const tokens=normal(keys+" "+desc).split(/\\s+/);
+  const tokens=normal(keys+" "+desc).split(/\s+/);
   const score=words.reduce((n,w)=>n+(tokens.some(t=>t===w||t.startsWith(w)||w.startsWith(t)&&t.length>=5)?1:0),0);
   return {number:i+1,desc,score};
  }).filter(x=>x.score>0).sort((a,b)=>b.score-a.score||a.number-b.number).slice(0,5);
