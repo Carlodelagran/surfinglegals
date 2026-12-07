@@ -25,7 +25,7 @@ function validateCapture(snapshot){
    if(!seen.has(id))throw Error("falta_expediente_control");
  return true;
 }
-export async function captureMarcanet2Reference(env){
+export async function captureMarcanet2Reference(env,{pruebaPaginacion=false}={}){
  const browser=await launch(env.BROWSER);
  try{
   const page=await browser.newPage();
@@ -79,6 +79,47 @@ export async function captureMarcanet2Reference(env){
       filters,rows};
   });
   validateCapture(snapshot);
+  if(pruebaPaginacion){
+    const controls=await page.evaluate(()=>[...document.querySelectorAll("button,mat-select,[role=button],[role=option]")]
+      .filter(e=>/^(30|50|100)$/.test((e.innerText||"").trim())||/next|siguiente|página|page/i.test(
+        [e.getAttribute("aria-label"),e.getAttribute("title")].filter(Boolean).join(" ")))
+      .slice(0,35).map(e=>({tag:e.tagName.toLowerCase(),text:(e.innerText||"").trim().slice(0,65),
+        aria:e.getAttribute("aria-label"),title:e.getAttribute("title"),
+        disabled:e.hasAttribute("disabled"),html:e.outerHTML.slice(0,350)})));
+    // Only click a clearly labeled page-size control. Otherwise return inspection data.
+    const thirty=page.getByRole("button",{name:"30",exact:true});
+    const count=await thirty.count();
+    if(count!==1)return {ok:false,estado:"paginador_por_identificar",
+      pagina_inicial_verificada:true,total_oficial:snapshot.total,controles:controls,
+      mensaje:"No se identificó un botón único de 30 resultados. No se cambió la paginación."};
+    await thirty.click({timeout:12000});
+    await page.waitForFunction(()=>{
+      const body=document.body?.innerText||"";
+      return /Página\s+1\s+de\s+2/i.test(body)&&document.querySelectorAll("table tbody tr").length===30;
+    },null,{timeout:20000});
+    const pageOne=await page.evaluate(()=>[...document.querySelectorAll("table tbody tr")]
+      .map(tr=>(tr.querySelectorAll("td")[2]?.innerText||"").match(/Exp\.\s*([0-9]+)/i)?.[1]||""));
+    const next=page.getByRole("button",{name:/siguiente|next/i});
+    if(await next.count()!==1)return {ok:false,estado:"boton_siguiente_por_identificar",
+      pagina_inicial_verificada:true,total_oficial:snapshot.total,
+      pagina_uno:pageOne.length,controles:controls};
+    await next.click({timeout:12000});
+    await page.waitForFunction(()=>{
+      const body=document.body?.innerText||"";
+      return /Página\s+2\s+de\s+2/i.test(body)&&
+        document.querySelectorAll("table tbody tr").length===2&&/3698681/.test(body);
+    },null,{timeout:20000});
+    const pageTwo=await page.evaluate(()=>[...document.querySelectorAll("table tbody tr")]
+      .map(tr=>(tr.querySelectorAll("td")[2]?.innerText||"").match(/Exp\.\s*([0-9]+)/i)?.[1]||""));
+    const all=[...pageOne,...pageTwo];
+    if(all.length!==snapshot.total||new Set(all).size!==all.length||
+      all.join("|")!==snapshot.rows.map(r=>r.expediente).join("|"))
+      throw Error("paginacion_no_coincide_con_captura");
+    return {ok:true,estado:"paginacion_verificada",fuente_url:page.url(),
+      total_oficial:snapshot.total,pagina_uno:pageOne.length,pagina_dos:pageTwo.length,
+      total_capturado:all.length,expedientes_ultimos:pageTwo,
+      totalidad_verificada:true};
+  }
   return {ok:true,schema:"sl.impi.captura.navegador.v2",
     fuente:"MARCANET 2.0 — IMPI",fuente_url:page.url(),
     fecha_consulta:new Date().toISOString(),marca:QUERY.marca,clase:QUERY.clase,
