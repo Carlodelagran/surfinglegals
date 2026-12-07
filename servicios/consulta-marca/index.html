@@ -189,7 +189,7 @@ form.addEventListener("submit",async event=>{
  try{
   const response=await fetch("/api/marcas/consulta",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({marca,clase:numero,turnstile_token:token})});
   const data=await response.json();
-  if(!response.ok||data.ok!==true){status.textContent=data.mensaje||"No fue posible obtener una búsqueda validada. Intenta nuevamente.";return;}
+  if(!response.ok||data.ok!==true){status.textContent=(data.mensaje||"No fue posible obtener una búsqueda validada. Intenta nuevamente.")+(data.codigo?" (Código de diagnóstico: "+data.codigo+")":"");return;}
   document.getElementById("resumen").textContent="“"+data.marca+"” · Clase "+data.clase;
   document.getElementById("conteo").textContent=data.total_capturado+" de "+data.total_oficial+" similitudes";
   document.getElementById("meta").textContent="Origen: "+data.fuente+" · Fecha de consulta: "+new Date(data.fecha_consulta).toLocaleString("es-MX");
