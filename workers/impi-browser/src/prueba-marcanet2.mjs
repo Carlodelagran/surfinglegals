@@ -2,7 +2,7 @@
  * Produces diagnostic evidence, not a completed trademark report.
  */
 import {launch} from "@cloudflare/playwright";
-const URL="https://marcanet2.impi.gob.mx/fonetica";
+const FORM_URL="https://marcanet2.impi.gob.mx/fonetica";
 const REFERENCE={marca:"RETRO GAME FEST",clase:"41"};
 export async function probeMarcanet2(env){
  const browser=await launch(env.BROWSER);
@@ -10,7 +10,7 @@ export async function probeMarcanet2(env){
  try{
   const page=await browser.newPage();
   phase="navegacion";
-  const response=await page.goto(URL,{waitUntil:"domcontentloaded",timeout:45000});
+  const response=await page.goto(FORM_URL,{waitUntil:"domcontentloaded",timeout:45000});
   if(new URL(page.url()).origin!=="https://marcanet2.impi.gob.mx")throw Error("origen_no_oficial");
   phase="denominacion";
   const search=page.locator('input[formcontrolname="search"]');
