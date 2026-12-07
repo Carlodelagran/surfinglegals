@@ -75,7 +75,7 @@ footer{text-align:center;border-top:1px solid #ffffff22;padding:25px;color:#d5d2
 <button type="button" id="sugerir-clases">Explorar clases relacionadas</button>
 <p id="mensaje-clases" class="notice" aria-live="polite"></p>
 <div id="sugerencias-clases" class="class-suggestions" hidden></div>
-<p class="notice">Las sugerencias se basan en palabras relacionadas con las descripciones generales. Pueden existir otras clases pertinentes; no es una clasificación jurídica definitiva. <a href="https://www.wipo.int/classifications/nice/nclpub/" target="_blank" rel="noopener noreferrer">Consultar clasificación oficial de Niza</a>.</p>
+<p class="notice">Orientación preliminar basada en actividades identificadas, no en una evaluación jurídica completa. Si la descripción es ambigua no se sugiere clase. Pueden existir otras clases pertinentes. <a href="https://www.wipo.int/classifications/nice/nclpub/" target="_blank" rel="noopener noreferrer">Consultar clasificación oficial de Niza</a>.</p>
 </div>
 <label for="clase">Clase de Niza para consultar en el IMPI</label>
 <select id="clase" name="clase" required><option value="" selected disabled>Selecciona una clase (1 a 45)</option></select>
@@ -120,32 +120,59 @@ clase.addEventListener("change",()=>{
   ?"Clase "+clase.value+": "+d[0]+". Verifica los productos o servicios específicos antes de solicitar el registro."
   :"Selecciona una clase para conocer su descripción general.";
 });
-const normal=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9 ]/g," ");
+// Conservative classification guidance: activity-specific signals only.
+// Generic words such as "servicio", "venta" and "comercial" never trigger a class alone.
+const normal=s=>s.toLowerCase().normalize("NFD")
+ .replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9ñ ]/g," ").replace(/\s+/g," ").trim();
+const guideRules=[
+ {terms:["llanta","llantas","neumatico","neumaticos","cubierta de rueda","cubiertas de rueda"],
+  choices:[
+   {n:37,actions:["renovado","renovacion","renovar","recauchutado","recauchutar","vulcanizacion","vulcanizar","reparacion","reparar","mantenimiento","montaje","balanceo","servicio","servicios"],reason:"Reparación, mantenimiento y recauchutado de neumáticos."},
+   {n:35,actions:["venta","vender","comercio","comercializacion","distribucion","tienda","mayoreo","menudeo"],reason:"Servicios de comercialización de llantas de terceros."},
+   {n:12,actions:["fabricacion","fabricar","produccion","producir","marca propia","nuestros productos","propias llantas"],reason:"Neumáticos como productos identificados con marca propia."}
+  ]},
+ {terms:["restaurante","restaurantes","cafeteria","cafeterias","cocina economica","taqueria","taquerias","comida preparada"],choices:[{n:43,reason:"Servicios de preparación y suministro de alimentos."}]},
+ {terms:["ropa","playeras","camisetas","zapatos","calzado","gorras","vestidos"],choices:[{n:25,reason:"Prendas de vestir, calzado o sombrerería como productos."}]},
+ {terms:["software","aplicacion","aplicaciones","plataforma digital","programa informatico"],choices:[
+   {n:42,actions:["desarrollo","desarrollar","saas","en linea","nube","servicio","plataforma"],reason:"Desarrollo o suministro de software en línea."},
+   {n:9,actions:["descargable","descargables","descarga","aplicacion movil","app"],reason:"Software o aplicaciones descargables."}
+ ]},
+ {terms:["festival","festivales","concierto","conciertos","torneo","torneos","evento cultural","eventos culturales","capacitacion","cursos"],choices:[{n:41,reason:"Organización de eventos, educación o entretenimiento."}]},
+ {terms:["abogado","abogados","despacho juridico","asesoria legal","servicios juridicos"],choices:[{n:45,reason:"Prestación de servicios jurídicos."}]},
+ {terms:["publicidad","marketing","agencia publicitaria"],choices:[{n:35,reason:"Servicios publicitarios o de promoción comercial."}]},
+ {terms:["medico","medicina clinica","dentista","veterinaria","consultorio"],choices:[{n:44,reason:"Prestación de servicios médicos o veterinarios."}]},
+ {terms:["construccion","remodelacion","plomeria","instalacion electrica"],choices:[{n:37,reason:"Servicios de construcción, instalación o reparación."}]},
+ {terms:["transporte","paqueteria","logistica","mensajeria","mudanzas"],choices:[{n:39,reason:"Servicios de transporte, entrega o logística."}]},
+ {terms:["hotel","hospedaje","alojamiento temporal"],choices:[{n:43,reason:"Servicios de hospedaje temporal."}]}
+];
+const hasTerm=(text,term)=>(" "+text+" ").includes(" "+term+" ");
 document.getElementById("sugerir-clases").addEventListener("click",()=>{
- const activity=document.getElementById("actividad").value.trim();
+ const input=document.getElementById("actividad").value.trim();
  const msg=document.getElementById("mensaje-clases"),list=document.getElementById("sugerencias-clases");
  list.replaceChildren();list.hidden=true;
- const words=normal(activity).split(/\s+/).filter(w=>w.length>=4);
- if(!words.length){msg.textContent="Describe primero algún producto o servicio.";return;}
- const scored=catalog.map(([desc,keys],i)=>{
-  const tokens=normal(keys+" "+desc).split(/\s+/);
-  const score=words.reduce((n,w)=>n+(tokens.some(t=>t===w||t.startsWith(w)||w.startsWith(t)&&t.length>=5)?1:0),0);
-  return {number:i+1,desc,score};
- }).filter(x=>x.score>0).sort((a,b)=>b.score-a.score||a.number-b.number).slice(0,5);
- if(!scored.length){
-  msg.textContent="No encontramos coincidencias claras. Prueba con términos más específicos (por ejemplo, 'restaurante', 'software' o 'ropa'), o revisa las clases manualmente.";
+ const text=normal(input);
+ if(text.length<8){msg.textContent="Describe con más detalle los productos o servicios.";return;}
+ const found=new Map();
+ for(const rule of guideRules){
+  if(!rule.terms.some(t=>hasTerm(text,t)))continue;
+  for(const c of rule.choices){
+   if(c.actions&&!c.actions.some(t=>hasTerm(text,t)))continue;
+   if(!found.has(c.n))found.set(c.n,c.reason);
+  }
+ }
+ if(!found.size){
+  msg.textContent="No podemos identificar una clase con suficiente certeza a partir de esta descripción. Precisa qué producto vendes, qué servicio realizas o si fabricas bajo marca propia; también puedes elegir manualmente una clase.";
   return;
  }
- msg.textContent="Estas clases podrían relacionarse con tu actividad. Selecciona una para usarla en la búsqueda:";
- for(const suggestion of scored){
+ msg.textContent="Clases orientativas relacionadas con las actividades identificadas. Una misma empresa puede necesitar varias:";
+ for(const [n,reason] of [...found.entries()].slice(0,4)){
   const btn=document.createElement("button");btn.type="button";btn.className="class-choice";
-  const strong=document.createElement("strong");strong.textContent="Clase "+suggestion.number;
-  const span=document.createElement("span");span.textContent=suggestion.desc;
+  const strong=document.createElement("strong");strong.textContent="Clase "+n+" — "+catalog[n-1][0];
+  const span=document.createElement("span");span.textContent=reason+" Seleccionar esta clase para la consulta.";
   btn.append(strong,span);
   btn.addEventListener("click",()=>{
-   clase.value=String(suggestion.number);
-   clase.dispatchEvent(new Event("change"));
-   msg.textContent="Clase "+suggestion.number+" seleccionada. Revisa si corresponde a tus productos o servicios antes de buscar.";
+   clase.value=String(n);clase.dispatchEvent(new Event("change"));
+   msg.textContent="Clase "+n+" seleccionada. Para analizar otras actividades, puedes consultar otras clases por separado.";
    clase.focus();
   });
   list.append(btn);
