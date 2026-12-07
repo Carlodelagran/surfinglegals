@@ -138,7 +138,14 @@ export default {
   try{return respond(await searchMarcanet2(env,query));}
   catch(e){
     console.error("IMPI pilot:",String(e?.message||e));
-    return respond({ok:false,error:"consulta_no_confirmada",
+    const raw=String(e?.message||e);
+    const codes=["filtros_no_confirmados","paginacion_no_confirmada","pagina_incompleta",
+      "selector_tamano_ambiguo","origen_no_confirmado","clase_no_encontrada",
+      "boton_deshabilitado","conteo_no_confirmado","total_no_verificado",
+      "fila_no_verificada","expediente_repetido"];
+    const diagnostico=codes.find(code=>raw.includes(code))||
+      (/timeout|time.*exceeded/i.test(raw)?"tiempo_agotado":"consulta_no_confirmada");
+    return respond({ok:false,error:"consulta_no_confirmada",codigo:diagnostico,
       mensaje:"MARCANET no entregó resultados completos y validados en esta ejecución."},503);
   }
  }
