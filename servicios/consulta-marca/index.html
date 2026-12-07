@@ -23,11 +23,11 @@ h2{font-size:24px;color:#fff;margin:0 0 13px}
 p,li{line-height:1.6}
 .muted{color:#d5d2e3}
 label{display:block;margin:17px 0 7px;font-size:14px;font-weight:700}
-input,select{box-sizing:border-box;width:100%;font:inherit;font-size:16px;padding:13px;border:1px solid #85809e;border-radius:10px;background:#141329;color:#fff}
+input,select,textarea{box-sizing:border-box;width:100%;font:inherit;font-size:16px;padding:13px;border:1px solid #85809e;border-radius:10px;background:#141329;color:#fff}
 button,.cta{display:inline-block;background:#00e9c7;color:#17152c!important;border:0;border-radius:9px;padding:14px 17px;font:inherit;font-weight:700;text-decoration:none;cursor:pointer}
 button{margin-top:20px}button:disabled{opacity:.6;cursor:wait}
 a{color:#00e9c7}
-button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #e72efc;outline-offset:3px}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #e72efc;outline-offset:3px}
 small,.notice{font-size:13px;color:#c9c4db;line-height:1.5}
 .status{min-height:24px;color:#e7e4f1}
 .results{margin-top:23px}
@@ -38,6 +38,16 @@ table{border-collapse:collapse;width:100%;min-width:640px;font-size:13px}
 th,td{text-align:left;padding:12px 10px;border-bottom:1px solid #ffffff22;overflow-wrap:anywhere}
 th{color:#00e9c7}
 table tr:last-child td{border-bottom:0}
+.class-help{border:1px solid #ffffff32;border-radius:12px;padding:17px;margin-top:18px;background:#1c1a35}
+.class-help h3{margin:0;font-size:17px;color:#fff}
+.class-help label{margin:12px 0 6px}
+.class-help textarea{min-height:76px;resize:vertical}
+.class-help button{margin-top:12px;padding:10px 13px}
+.class-suggestions{display:grid;gap:9px;margin-top:12px}
+.class-choice{display:block;width:100%;margin:0;text-align:left;background:#312c50;color:#faf9ff!important;border:1px solid #ffffff45}
+.class-choice:hover,.class-choice:focus-visible{border-color:#00e9c7}
+.class-choice strong{color:#00e9c7}
+.class-choice span{display:block;font-weight:400;font-size:13px;margin-top:4px}
 .action-panel{border-top:1px solid #ffffff28;margin-top:21px;padding-top:20px}
 footer{text-align:center;border-top:1px solid #ffffff22;padding:25px;color:#d5d2e3;font-size:13px}
 [hidden]{display:none!important}
@@ -57,9 +67,19 @@ footer{text-align:center;border-top:1px solid #ffffff22;padding:25px;color:#d5d2
 <form id="form">
 <label for="marca">Denominación que deseas consultar</label>
 <input id="marca" name="marca" required minlength="3" maxlength="100" autocomplete="off" placeholder="Ej. RETRO GAME FEST">
-<label for="clase">Clase de Niza</label>
+<div class="class-help" aria-labelledby="clase-ayuda-titulo">
+<h3 id="clase-ayuda-titulo">¿No sabes en qué clase registrar tu marca?</h3>
+<p class="notice">Describe lo que venderás u ofrecerás. Te mostraremos clases para explorar, antes de la búsqueda.</p>
+<label for="actividad">¿Qué productos o servicios ofrecerás?</label>
+<textarea id="actividad" maxlength="350" placeholder="Ej. Organizo torneos y festivales de videojuegos"></textarea>
+<button type="button" id="sugerir-clases">Explorar clases relacionadas</button>
+<p id="mensaje-clases" class="notice" aria-live="polite"></p>
+<div id="sugerencias-clases" class="class-suggestions" hidden></div>
+<p class="notice">Las sugerencias se basan en palabras relacionadas con las descripciones generales. Pueden existir otras clases pertinentes; no es una clasificación jurídica definitiva. <a href="https://www.wipo.int/classifications/nice/nclpub/" target="_blank" rel="noopener noreferrer">Consultar clasificación oficial de Niza</a>.</p>
+</div>
+<label for="clase">Clase de Niza para consultar en el IMPI</label>
 <select id="clase" name="clase" required><option value="" selected disabled>Selecciona una clase (1 a 45)</option></select>
-<p class="notice">Selecciona la clase correspondiente a tus productos o servicios. Si no sabes cuál elegir, podemos ayudarte a identificarla.</p>
+<p class="notice" id="clase-descripcion">Puedes elegir manualmente cualquier clase. Se muestran descripciones orientativas para facilitar la elección.</p>
 <div class="cf-turnstile" data-sitekey="0x4AAAAAAGFT_RMcruxZcsJb" data-theme="dark"></div>
 <button type="submit" id="enviar">Buscar antecedentes en el IMPI</button>
 <p id="status" class="status" aria-live="polite"></p>
@@ -89,7 +109,49 @@ footer{text-align:center;border-top:1px solid #ffffff22;padding:25px;color:#d5d2
 "use strict";
 const form=document.getElementById("form"),button=document.getElementById("enviar"),status=document.getElementById("status");
 const result=document.getElementById("resultado"),clase=document.getElementById("clase");
-for(let n=1;n<=45;n++){const op=document.createElement("option");op.value=String(n);op.textContent="Clase "+n;clase.append(op);}
+const catalog=[["Químicos para industria, ciencia y agricultura","quimicos fertilizantes resinas industriales"],["Pinturas, barnices y colorantes","pinturas barnices tintas colorantes"],["Cosméticos, perfumes y productos de limpieza","cosmeticos maquillaje cremas shampoo jabones detergentes"],["Aceites y grasas industriales, combustibles","gasolina combustibles lubricantes velas"],["Medicamentos y productos farmacéuticos","medicamentos farmaceuticos vitaminas desinfectantes"],["Metales comunes y materiales metálicos","acero hierro bridas piezas metalicas estructuras metalicas"],["Máquinas, motores y herramientas mecánicas","maquinas maquinaria rodamientos chumaceras equipos industriales"],["Herramientas manuales y cuchillería","herramientas manuales cuchillos tijeras"],["Software, equipos electrónicos y científicos","software aplicaciones descargables videojuegos descargables computadoras electronica"],["Aparatos e instrumentos médicos","instrumentos medicos protesis ortopedia"],["Aparatos de iluminación, calefacción y agua","filtros de agua aire acondicionado lamparas refrigeracion sanitarios"],["Vehículos y medios de transporte","automoviles motocicletas bicicletas vehiculos"],["Armas de fuego y municiones","armas municiones"],["Metales preciosos, joyería y relojes","joyeria relojes anillos pulseras"],["Instrumentos musicales","guitarras pianos instrumentos musicales"],["Papel, impresos y artículos de oficina","papel revistas impresas libros impresos papeleria"],["Caucho, plásticos semielaborados y aislantes","caucho plastico aislantes empaques"],["Cuero, maletas y artículos de viaje","cuero bolsas maletas carteras"],["Materiales de construcción no metálicos","cemento ladrillos materiales construccion vidrio construccion"],["Muebles y mobiliario","muebles sillas mesas colchones"],["Utensilios domésticos y de cocina","utensilios cocina vajillas vasos peines"],["Cuerdas, redes, tiendas y lonas","cuerdas redes carpas lonas"],["Hilos e hilados textiles","hilos textiles hilados"],["Telas y productos textiles para hogar","telas ropa de cama manteles textiles"],["Ropa, calzado y sombrerería","ropa playeras zapatos gorras uniformes"],["Encajes, botones y accesorios de costura","botones cierres bordados encajes"],["Alfombras y recubrimientos para pisos","alfombras tapetes pisos"],["Juguetes, juegos y artículos deportivos","juguetes juegos de mesa pelotas articulos deportivos"],["Carne, lácteos y alimentos procesados","carne queso leche yogur mermelada alimentos procesados"],["Café, pan, chocolate y productos de repostería","cafe pan chocolates pasteles galletas cereales"],["Productos agrícolas frescos, plantas y animales vivos","frutas verduras plantas semillas animales vivos"],["Cerveza y bebidas sin alcohol","cerveza refrescos jugos aguas bebidas sin alcohol"],["Bebidas alcohólicas excepto cerveza","vino tequila mezcal licores whisky"],["Tabaco y artículos para fumadores","tabaco cigarros cerillos"],["Publicidad, comercio y gestión empresarial","publicidad marketing tienda venta al por menor comercio administracion"],["Seguros, finanzas y negocios inmobiliarios","seguros finanzas credito bancos inmuebles bienes raices"],["Construcción, instalación y reparación","construccion reparacion mantenimiento instalaciones"],["Telecomunicaciones","telecomunicaciones telefonia transmision mensajes"],["Transporte, almacenaje y organización de viajes","transporte logistica mudanzas entregas viajes almacenaje"],["Tratamiento de materiales y fabricación por encargo","manufactura fabricacion a pedido maquila mecanizado tratamiento"],["Educación, entretenimiento, deportes y cultura","festivales videojuegos torneos conciertos eventos culturales capacitacion cursos espectaculos entretenimiento"],["Tecnología, investigación, diseño y software como servicio","desarrollo software plataformas saas investigacion ingenieria diseño tecnologico"],["Restaurantes, alimentos preparados y hospedaje","restaurante cafeteria bar alimentos preparados hospedaje hoteles"],["Servicios médicos, veterinarios y de belleza","consultorio medico dentista veterinaria peluqueria spa"],["Servicios jurídicos, seguridad y servicios personales","abogados despachos juridicos vigilancia seguridad servicios legales"]];
+for(let n=1;n<=45;n++){
+ const op=document.createElement("option");op.value=String(n);
+ op.textContent="Clase "+n+" — "+catalog[n-1][0];clase.append(op);
+}
+clase.addEventListener("change",()=>{
+ const d=catalog[Number(clase.value)-1];
+ document.getElementById("clase-descripcion").textContent=d
+  ?"Clase "+clase.value+": "+d[0]+". Verifica los productos o servicios específicos antes de solicitar el registro."
+  :"Selecciona una clase para conocer su descripción general.";
+});
+const normal=s=>s.toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").replace(/[^a-z0-9 ]/g," ");
+document.getElementById("sugerir-clases").addEventListener("click",()=>{
+ const activity=document.getElementById("actividad").value.trim();
+ const msg=document.getElementById("mensaje-clases"),list=document.getElementById("sugerencias-clases");
+ list.replaceChildren();list.hidden=true;
+ const words=normal(activity).split(/\\s+/).filter(w=>w.length>=4);
+ if(!words.length){msg.textContent="Describe primero algún producto o servicio.";return;}
+ const scored=catalog.map(([desc,keys],i)=>{
+  const tokens=normal(keys+" "+desc).split(/\\s+/);
+  const score=words.reduce((n,w)=>n+(tokens.some(t=>t===w||t.startsWith(w)||w.startsWith(t)&&t.length>=5)?1:0),0);
+  return {number:i+1,desc,score};
+ }).filter(x=>x.score>0).sort((a,b)=>b.score-a.score||a.number-b.number).slice(0,5);
+ if(!scored.length){
+  msg.textContent="No encontramos coincidencias claras. Prueba con términos más específicos (por ejemplo, 'restaurante', 'software' o 'ropa'), o revisa las clases manualmente.";
+  return;
+ }
+ msg.textContent="Estas clases podrían relacionarse con tu actividad. Selecciona una para usarla en la búsqueda:";
+ for(const suggestion of scored){
+  const btn=document.createElement("button");btn.type="button";btn.className="class-choice";
+  const strong=document.createElement("strong");strong.textContent="Clase "+suggestion.number;
+  const span=document.createElement("span");span.textContent=suggestion.desc;
+  btn.append(strong,span);
+  btn.addEventListener("click",()=>{
+   clase.value=String(suggestion.number);
+   clase.dispatchEvent(new Event("change"));
+   msg.textContent="Clase "+suggestion.number+" seleccionada. Revisa si corresponde a tus productos o servicios antes de buscar.";
+   clase.focus();
+  });
+  list.append(btn);
+ }
+ list.hidden=false;
+});
 form.addEventListener("submit",async event=>{
  event.preventDefault();if(!form.reportValidity())return;
  const token=window.turnstile?.getResponse();
