@@ -4,6 +4,7 @@
  */
 import {launch} from "@cloudflare/playwright";
 import {diagnoseMarcanet2} from "./diagnostico-marcanet2.mjs";
+import {probeMarcanet2} from "./prueba-marcanet2.mjs";
 import {REFERENCE,queryFromInput,allowedQuery,officialPage,verifyRows}
   from "./validation.mjs";
 
@@ -97,7 +98,7 @@ export default {
   if(u.pathname==="/health"&&request.method==="GET")
     return respond({ok:true,estado:"piloto_cerrado",busqueda_referencia:REFERENCE.marca,
       disponibilidad:"no confirma acceso del IMPI ni configuración del navegador"});
-  if(!["/internal/consulta","/internal/diagnostico-marcanet2"].includes(u.pathname)||request.method!=="POST")
+  if(!["/internal/consulta","/internal/diagnostico-marcanet2","/internal/prueba-marcanet2"].includes(u.pathname)||request.method!=="POST")
     return respond({ok:false,error:"not_found"},404);
   if(!env.SL_IMPI_PILOT_KEY||!env.BROWSER)
     return respond({ok:false,error:"disabled"},503);
@@ -106,6 +107,10 @@ export default {
   if(u.pathname==="/internal/diagnostico-marcanet2"){
     try{return respond(await diagnoseMarcanet2(env));}
     catch(e){console.error("IMPI2 diagnostic:",String(e?.message||e));return respond({ok:false,error:"diagnostico_no_confirmado"},503);}
+  }
+  if(u.pathname==="/internal/prueba-marcanet2"){
+    try{const result=await probeMarcanet2(env);return respond(result,result.ok?200:503);}
+    catch(e){console.error("IMPI2 probe:",String(e?.message||e));return respond({ok:false,error:"prueba_no_confirmada"},503);}
   }
   if(!request.headers.get("content-type")?.toLowerCase().startsWith("application/json"))
     return respond({ok:false,error:"invalid_content_type"},415);
