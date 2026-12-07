@@ -80,19 +80,31 @@ export async function captureMarcanet2Reference(env,{pruebaPaginacion=false}={})
   });
   validateCapture(snapshot);
   if(pruebaPaginacion){
-    const controls=await page.evaluate(()=>[...document.querySelectorAll("button,mat-select,[role=button],[role=option]")]
-      .filter(e=>/^(30|50|100)$/.test((e.innerText||"").trim())||/next|siguiente|página|page/i.test(
-        [e.getAttribute("aria-label"),e.getAttribute("title")].filter(Boolean).join(" ")))
-      .slice(0,35).map(e=>({tag:e.tagName.toLowerCase(),text:(e.innerText||"").trim().slice(0,65),
-        aria:e.getAttribute("aria-label"),title:e.getAttribute("title"),
-        disabled:e.hasAttribute("disabled"),html:e.outerHTML.slice(0,350)})));
-    // Only click a clearly labeled page-size control. Otherwise return inspection data.
-    const thirty=page.getByRole("button",{name:"30",exact:true});
+    const controls=await page.evaluate(()=>{
+      const exact=[...document.querySelectorAll("body *")]
+        .filter(e=>e.children.length===0&&["30","50","100"].includes((e.innerText||"").trim()))
+        .slice(0,20).map(e=>({
+          tag:e.tagName.toLowerCase(),text:(e.innerText||"").trim(),
+          html:e.outerHTML.slice(0,350),
+          parent:e.parentElement?.outerHTML.slice(0,850)||""
+        }));
+      const paginators=[...document.querySelectorAll("mat-paginator,.mat-mdc-paginator,[class*=pagination],mat-button-toggle-group")].slice(0,8)
+        .map(e=>({tag:e.tagName.toLowerCase(),html:e.outerHTML.slice(0,1800)}));
+      const buttons=[...document.querySelectorAll("button")].filter(e=>/siguiente|next/i.test(e.getAttribute("aria-label")||""))
+        .slice(0,6).map(e=>({aria:e.getAttribute("aria-label"),html:e.outerHTML.slice(0,350)}));
+      return {exact,paginators,buttons};
+    });
+    // If a single visible, exact '30' control exists, try it as a normal UI interaction.
+    // Otherwise return the DOM evidence for choosing the correct native component.
+    const thirty=page.getByText("30",{exact:true});
     const count=await thirty.count();
     if(count!==1)return {ok:false,estado:"paginador_por_identificar",
+      pagina_inicial_verificada:true,total_oficial:snapshot.total,coincidencias_30:count,controles:controls,
+      mensaje:"No existe una opción 30 inequívoca. No se cambió la paginación."};
+    try{await thirty.click({timeout:12000});}
+    catch(e){return {ok:false,estado:"control_30_no_interactivo",
       pagina_inicial_verificada:true,total_oficial:snapshot.total,controles:controls,
-      mensaje:"No se identificó un botón único de 30 resultados. No se cambió la paginación."};
-    await thirty.click({timeout:12000});
+      detalle:String(e?.message||e).slice(0,280)};}
     await page.waitForFunction(()=>{
       const body=document.body?.innerText||"";
       return /Página\s+1\s+de\s+2/i.test(body)&&document.querySelectorAll("table tbody tr").length===30;
