@@ -11,7 +11,7 @@ export async function probeMarcanet2(env){
   const page=await browser.newPage();
   phase="navegacion";
   const response=await page.goto(FORM_URL,{waitUntil:"domcontentloaded",timeout:45000});
-  if(new URL(page.url()).origin!=="https://marcanet2.impi.gob.mx")throw Error("origen_no_oficial");
+  if(!/^https:\/\/marcanet2\.impi\.gob\.mx(?:\/|$)/.test(page.url()))throw Error("origen_no_oficial");
   phase="denominacion";
   const search=page.locator('input[formcontrolname="search"]');
   await search.waitFor({state:"visible",timeout:25000});
@@ -37,7 +37,7 @@ export async function probeMarcanet2(env){
    return rows>0 && /2220543|2220564|1352323/.test(text);
   },null,{timeout:45000});
   phase="lectura_resultados";
-  if(new URL(page.url()).origin!=="https://marcanet2.impi.gob.mx")throw Error("origen_no_oficial");
+  if(!/^https:\/\/marcanet2\.impi\.gob\.mx(?:\/|$)/.test(page.url()))throw Error("origen_no_oficial");
   const snapshot=await page.evaluate(()=>{
    const tables=[...document.querySelectorAll("table")].map(t=>({
     headings:[...t.querySelectorAll("thead th,th")].map(el=>(el.innerText||"").trim().slice(0,90)).slice(0,18),
