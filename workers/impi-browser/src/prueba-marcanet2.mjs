@@ -7,6 +7,7 @@ const REFERENCE={marca:"RETRO GAME FEST",clase:"41"};
 export async function probeMarcanet2(env){
  const browser=await launch(env.BROWSER);
  let phase="inicio";
+ let selectorDebug=null;
  try{
   const page=await browser.newPage();
   phase="navegacion";
@@ -22,6 +23,17 @@ export async function probeMarcanet2(env){
   const options=page.locator("mat-option");
   await options.first().waitFor({state:"visible",timeout:15000});
   const available=await options.allTextContents();
+  selectorDebug=await page.evaluate(()=>({
+   opciones:[...document.querySelectorAll("mat-option")].slice(0,55).map(o=>({
+    texto:(o.innerText||"").trim().slice(0,130),
+    value:o.getAttribute("value"),
+    aria:o.getAttribute("aria-label"),
+    html:o.outerHTML.slice(0,240)
+   })),
+   panel:[...document.querySelectorAll(".cdk-overlay-pane,[role=listbox]")].slice(0,4).map(e=>({
+    texto:(e.innerText||"").trim().slice(0,600),html:e.outerHTML.slice(0,450)
+   }))
+  }));
   const selectedIndex=available.findIndex(t=>t.trim().split(/[^0-9]+/).includes("41"));
   if(selectedIndex<0)throw Error("clase_41_no_encontrada");
   await options.nth(selectedIndex).click({timeout:15000});
@@ -60,6 +72,7 @@ export async function probeMarcanet2(env){
    advertencia:"Prueba de interacción y captura de pantalla inicial. No valida paginación, integridad ni total oficial."};
  }catch(e){
   return {ok:false,estado:"diagnostico_fallido",fase:phase,
-   error:String(e?.message||e).slice(0,240)};
+   error:String(e?.message||e).slice(0,240),
+   selector:phase==="seleccion_clase"?selectorDebug:null};
  }finally{await browser.close();}
 }
