@@ -95,7 +95,31 @@ export async function searchNice(activity,{maxClasses=5}={}){
  }
  const ranked=[...classes].map(([n,examples])=>{
    const top=examples[0];
-   const total=top.score+examples.slice(1,3).reduce((acc,h)=>acc+h.score*0.24,0);
+   let total=top.score+examples.slice(1,3).reduce((acc,h)=>acc+h.score*0.24,0);
+   // Purpose-aware re-ranking: a matching word must not override the intended
+   // activity (service versus product, medical versus industrial material).
+   const context=norm(activity);
+   const tires=/llant|neumatic|recauchut|vulcaniz/.test(context);
+   const repair=/repar|renov|recauchut|mantenim|vulcaniz/.test(context);
+   const ownTireProduct=/fabric|produccion|marca propia|llantas propias/.test(context);
+   const pharma=/farmaceut|medicament|medicina/.test(context);
+   const industrial=/materia prima|industria|fabricacion|manufactura/.test(context);
+   if(tires&&repair&&!ownTireProduct){
+     if(n===37)total*=2.3;
+     if([1,7,12,17].includes(n))total*=0.32;
+   }
+   if(pharma&&!industrial){
+     if(n===5)total*=1.9;
+     if([1,40].includes(n))total*=0.40;
+   }
+   if(/restaurante|cafeteria|taqueria/.test(context)){
+     if(n===43)total*=1.6;
+     if(n===41)total*=0.45;
+   }
+   if(/software|aplicacion/.test(context)){
+     if(/descargab|descarga/.test(context)){if(n===9)total*=1.6;if(n===42)total*=0.5;}
+     if(/saas|nube|en linea|no descargable/.test(context)){if(n===42)total*=1.6;if(n===9)total*=0.5;}
+   }
    return {n,score:total,examples:examples.slice(0,3).map(x=>({base:x.base,term:x.term})),
       title:catalog.class_headings[String(n)]?.split("\n")[1]?.slice(0,150)||""};
  }).filter(x=>x.score>=5).sort((a,b)=>b.score-a.score);
