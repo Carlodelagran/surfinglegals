@@ -80,41 +80,20 @@ export async function captureMarcanet2Reference(env,{pruebaPaginacion=false}={})
   });
   validateCapture(snapshot);
   if(pruebaPaginacion){
-    const controls=await page.evaluate(()=>{
-      const exact=[...document.querySelectorAll("body *")]
-        .filter(e=>e.children.length===0&&["30","50","100"].includes((e.innerText||"").trim()))
-        .slice(0,20).map(e=>({
-          tag:e.tagName.toLowerCase(),text:(e.innerText||"").trim(),
-          html:e.outerHTML.slice(0,350),
-          parent:e.parentElement?.outerHTML.slice(0,850)||""
-        }));
-      const paginators=[...document.querySelectorAll("mat-paginator,.mat-mdc-paginator,[class*=pagination],mat-button-toggle-group")].slice(0,8)
-        .map(e=>({tag:e.tagName.toLowerCase(),html:e.outerHTML.slice(0,1800)}));
-      const buttons=[...document.querySelectorAll("button")].filter(e=>/siguiente|next/i.test(e.getAttribute("aria-label")||""))
-        .slice(0,6).map(e=>({aria:e.getAttribute("aria-label"),html:e.outerHTML.slice(0,350)}));
-      return {exact,paginators,buttons};
-    });
-    // If a single visible, exact '30' control exists, try it as a normal UI interaction.
-    // Otherwise return the DOM evidence for choosing the correct native component.
-    const thirty=page.getByText("30",{exact:true});
-    const count=await thirty.count();
-    if(count!==1)return {ok:false,estado:"paginador_por_identificar",
-      pagina_inicial_verificada:true,total_oficial:snapshot.total,coincidencias_30:count,controles:controls,
-      mensaje:"No existe una opción 30 inequívoca. No se cambió la paginación."};
-    try{await thirty.click({timeout:12000});}
-    catch(e){return {ok:false,estado:"control_30_no_interactivo",
-      pagina_inicial_verificada:true,total_oficial:snapshot.total,controles:controls,
-      detalle:String(e?.message||e).slice(0,280)};}
+    // Verified from MARCANET 2.0 DOM: native select inside label.page-size-selector.
+    const sizeSelect=page.locator(".pagination-tools .page-size-selector select");
+    if(await sizeSelect.count()!==1)throw Error("selector_tamano_ambiguo");
+    await sizeSelect.selectOption("30",{timeout:12000});
     await page.waitForFunction(()=>{
       const body=document.body?.innerText||"";
       return /Página\s+1\s+de\s+2/i.test(body)&&document.querySelectorAll("table tbody tr").length===30;
     },null,{timeout:20000});
     const pageOne=await page.evaluate(()=>[...document.querySelectorAll("table tbody tr")]
       .map(tr=>(tr.querySelectorAll("td")[2]?.innerText||"").match(/Exp\.\s*([0-9]+)/i)?.[1]||""));
-    const next=page.getByRole("button",{name:/siguiente|next/i});
-    if(await next.count()!==1)return {ok:false,estado:"boton_siguiente_por_identificar",
-      pagina_inicial_verificada:true,total_oficial:snapshot.total,
-      pagina_uno:pageOne.length,controles:controls};
+    // There are two synchronized Angular paginators; use the upper one.
+    const next=page.locator("mat-paginator").first().getByRole("button",{name:"Siguiente",exact:true});
+    if(await next.count()!==1)throw Error("boton_siguiente_no_unico");
+    if(await next.getAttribute("aria-disabled")==="true")throw Error("boton_siguiente_deshabilitado");
     await next.click({timeout:12000});
     await page.waitForFunction(()=>{
       const body=document.body?.innerText||"";
