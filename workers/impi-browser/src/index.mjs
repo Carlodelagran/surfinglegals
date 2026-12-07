@@ -6,6 +6,7 @@ import {launch} from "@cloudflare/playwright";
 import {diagnoseMarcanet2} from "./diagnostico-marcanet2.mjs";
 import {probeMarcanet2} from "./prueba-marcanet2.mjs";
 import {captureMarcanet2Reference} from "./captura-marcanet2.mjs";
+import {searchMarcanet2} from "./busqueda-marcanet2.mjs";
 import {REFERENCE,queryFromInput,allowedQuery,officialPage,verifyRows}
   from "./validation.mjs";
 
@@ -134,7 +135,7 @@ export default {
   catch{return respond({ok:false,error:"consulta_invalida"},422);}
   if(!allowedQuery(query,env))
     return respond({ok:false,error:"consulta_no_autorizada_en_piloto"},422);
-  try{return respond(await search(env,query));}
+  try{return respond(await searchMarcanet2(env,query));}
   catch(e){
     console.error("IMPI pilot:",String(e?.message||e));
     return respond({ok:false,error:"consulta_no_confirmada",
