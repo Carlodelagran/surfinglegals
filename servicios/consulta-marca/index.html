@@ -98,7 +98,8 @@ footer{text-align:center;border-top:1px solid #ffffff22;padding:25px;color:#d5d2
 <div class="summary"><h2 id="resumen">Resultados</h2><span id="conteo" class="count"></span></div>
 <p id="meta" class="muted"></p>
 <p id="advertencia" class="notice"></p>
-<div class="overflow"><table><thead><tr><th>#</th><th>Denominación</th><th>Expediente</th><th>Registro</th><th>Clase</th><th>Estatus mostrado</th></tr></thead><tbody id="filas"></tbody></table></div>
+<p id="sin-coincidencias" class="muted" hidden>El IMPI no reportó similitudes para esta denominación y clase en la consulta realizada. Esto no garantiza que la marca sea registrable.</p>
+<div class="overflow" id="tabla-resultados"><table><thead><tr><th>#</th><th>Denominación</th><th>Expediente</th><th>Registro</th><th>Clase</th><th>Estatus mostrado</th></tr></thead><tbody id="filas"></tbody></table></div>
 <p class="notice">Se presentan hasta 30 antecedentes de la primera página de resultados. El estatus mostrado proviene del listado y debe verificarse en el expediente; la consulta no garantiza registrabilidad. <a href="https://marcanet2.impi.gob.mx/fonetica" target="_blank" rel="noopener noreferrer">Consultar MARCANET</a>.</p>
 <a id="pedir-analisis" class="cta" href="mailto:carlos@surfinglegals.com?subject=Revisi%C3%B3n%20de%20marca">Solicitar revisión de mis resultados</a>
 </section>
@@ -193,6 +194,8 @@ form.addEventListener("submit",async event=>{
   document.getElementById("conteo").textContent=data.total_capturado+" de "+data.total_oficial+" similitudes";
   document.getElementById("meta").textContent="Origen: "+data.fuente+" · Fecha de consulta: "+new Date(data.fecha_consulta).toLocaleString("es-MX");
   document.getElementById("advertencia").textContent=data.advertencia;
+  document.getElementById("sin-coincidencias").hidden=data.total_oficial!==0;
+  document.getElementById("tabla-resultados").hidden=data.total_oficial===0;
   const tbody=document.getElementById("filas");tbody.replaceChildren();
   for(const r of data.antecedentes){
    const tr=document.createElement("tr");
