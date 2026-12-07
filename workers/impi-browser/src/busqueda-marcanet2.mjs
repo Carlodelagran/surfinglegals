@@ -13,9 +13,14 @@ function validateCapture(snapshot,query){
  const seen=new Set();
  for(let i=0;i<rows.length;i++){
    const r=rows[i];
-   if(r.orden_original!==i+1||!/^[0-9]{1,20}$/.test(r.expediente)||
-      !r.denominacion||!r.clase.split(/[^0-9]+/).includes(query.clase))
-     throw Error("fila_no_verificada");
+   const issue=r.orden_original!==i+1?"orden":
+     !/^[0-9]{1,20}$/.test(r.expediente)?"expediente":
+     !r.denominacion?"denominacion":
+     !r.clase.split(/[^0-9]+/).includes(query.clase)?"clase":null;
+   if(issue)throw Error("fila_no_verificada; campo="+issue+"; fila="+(i+1)+
+     "; expediente="+String(r.expediente).slice(0,20)+
+     "; clase_listada="+String(r.clase).slice(0,85)+
+     "; orden="+String(r.orden_original).slice(0,10));
    if(seen.has(r.expediente))throw Error("expediente_repetido");
    seen.add(r.expediente);
  }
