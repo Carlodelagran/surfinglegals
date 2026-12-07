@@ -60,6 +60,7 @@ export async function onRequestPost({request,env}){
         "boton_deshabilitado","conteo_no_confirmado","total_no_verificado",
         "fila_no_verificada","expediente_repetido","tiempo_agotado","consulta_no_confirmada"];
       if(known.includes(issue?.codigo))return reply({ok:false,codigo:issue.codigo,
+        fase:typeof issue.fase==="string"&&["iniciando_navegador","navegacion","denominacion","clase","buscar","espera_conteo","tabla","lectura","validacion","desconocida"].includes(issue.fase)?issue.fase:"desconocida",
         mensaje:"La búsqueda no pudo validarse en MARCANET. Intenta nuevamente."},503);
     }
     return disabled();
