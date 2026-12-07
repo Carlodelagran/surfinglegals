@@ -52,8 +52,18 @@ export async function onRequestPost({request,env}){
     headers:{"Content-Type":"application/json","Authorization":"Bearer "+env.SL_IMPI_PILOT_KEY},
     body:JSON.stringify(query)
   });
-  if(res.status!==200||!(res.headers.get("content-type")||"").includes("application/json"))
+  if(res.status!==200||!(res.headers.get("content-type")||"").includes("application/json")){
+    if(res.status===503&&(res.headers.get("content-type")||"").includes("application/json")){
+      const issue=await res.json();
+      const known=["filtros_no_confirmados","paginacion_no_confirmada","pagina_incompleta",
+        "selector_tamano_ambiguo","origen_no_confirmado","clase_no_encontrada",
+        "boton_deshabilitado","conteo_no_confirmado","total_no_verificado",
+        "fila_no_verificada","expediente_repetido","tiempo_agotado","consulta_no_confirmada"];
+      if(known.includes(issue?.codigo))return reply({ok:false,codigo:issue.codigo,
+        mensaje:"La búsqueda no pudo validarse en MARCANET. Intenta nuevamente."},503);
+    }
     return disabled();
+  }
   const result=await res.json();
   if(!result||result.ok!==true||result.schema!=="sl.impi.captura.navegador.v2"||
       result.marca!==query.marca||result.clase!==query.clase||
