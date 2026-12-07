@@ -99,7 +99,7 @@ export default {
   if(u.pathname==="/health"&&request.method==="GET")
     return respond({ok:true,estado:"piloto_cerrado",busqueda_referencia:REFERENCE.marca,
       disponibilidad:"no confirma acceso del IMPI ni configuración del navegador"});
-  if(!["/internal/consulta","/internal/diagnostico-marcanet2","/internal/prueba-marcanet2","/internal/captura-marcanet2"].includes(u.pathname)||request.method!=="POST")
+  if(!["/internal/consulta","/internal/diagnostico-marcanet2","/internal/prueba-marcanet2","/internal/captura-marcanet2","/internal/paginacion-marcanet2"].includes(u.pathname)||request.method!=="POST")
     return respond({ok:false,error:"not_found"},404);
   if(!env.SL_IMPI_PILOT_KEY||!env.BROWSER)
     return respond({ok:false,error:"disabled"},503);
@@ -116,6 +116,12 @@ export default {
   if(u.pathname==="/internal/captura-marcanet2"){
     try{return respond(await captureMarcanet2Reference(env));}
     catch(e){console.error("IMPI2 capture:",String(e?.message||e));return respond({ok:false,error:"captura_incompleta",detalle:String(e?.message||e).slice(0,120)},503);}
+  }
+  if(u.pathname==="/internal/paginacion-marcanet2"){
+    try{const result=await captureMarcanet2Reference(env,{pruebaPaginacion:true});
+      return respond(result,result.ok?200:422);}
+    catch(e){console.error("IMPI2 pagination:",String(e?.message||e));
+      return respond({ok:false,error:"paginacion_no_confirmada",detalle:String(e?.message||e).slice(0,160)},503);}
   }
   if(!request.headers.get("content-type")?.toLowerCase().startsWith("application/json"))
     return respond({ok:false,error:"invalid_content_type"},415);
