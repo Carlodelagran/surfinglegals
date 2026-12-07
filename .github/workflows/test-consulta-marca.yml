@@ -31,11 +31,29 @@ jobs:
           node --check servicios/consulta-marca/consulta-json.js
           node --check servicios/consulta-marca/informe.js
           node --check servicios/consulta-marca/orientacion-inicial.js
+          node --check servicios/consulta-marca/niza-engine.js
           node --check servicios/consulta-marca/antecedentes-ui.js
           node --check functions/api/marcas/consulta.js
           node --check functions/_lib/impi-official.mjs
           node --check tools/marcanet/smoke-browser.mjs
           node --check workers/impi-browser/src/index.mjs
+      - name: Validar integridad del catálogo Niza 2026
+        run: |
+          node - <<'NODE'
+          const fs = require('node:fs');
+          const assert = require('node:assert/strict');
+          const doc = JSON.parse(fs.readFileSync('servicios/consulta-marca/niza-2026.json', 'utf8'));
+          assert.equal(doc.schema, 'surfinglegals.niza.2026.v1');
+          assert.equal(doc.edition, 'NCL(13-2026)');
+          assert.ok(Array.isArray(doc.entries) && doc.entries.length >= 10000);
+          assert.equal(Object.keys(doc.class_headings || {}).length, 45);
+          for (const item of doc.entries) {
+            assert.ok(Array.isArray(item) && item.length >= 3);
+            assert.ok(Number.isInteger(Number(item[0])) && Number(item[0]) >= 1 && Number(item[0]) <= 45);
+            assert.ok(String(item[1]).trim() && String(item[2]).trim());
+          }
+          console.log('Catálogo válido:', doc.entries.length, 'términos; 45 clases');
+          NODE
       - name: Pruebas de regresión
         run: |
           node servicios/consulta-marca/tests/analisis.test.js
