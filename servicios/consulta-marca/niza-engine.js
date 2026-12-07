@@ -125,6 +125,7 @@ export async function searchNice(activity,{maxClasses=5}={}){
  }).filter(x=>x.score>=5).sort((a,b)=>b.score-a.score);
  // Do not equate selling a third party's goods with manufacturing those goods.
  // In that case the existing specialized rules for 35/37 take precedence.
- return {classes:ranked.slice(0,maxClasses),entriesCount:catalog.entries.length,
+ const minimum=ranked.length?Math.max(10,ranked[0].score*0.50):Infinity;
+ return {classes:ranked.filter(x=>x.score>=minimum).slice(0,maxClasses),entriesCount:catalog.entries.length,
   edition:catalog.edition,sourceUrl:catalog.source_url};
 }
