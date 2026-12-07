@@ -148,7 +148,16 @@ export default {
       "fila_no_verificada","expediente_repetido"];
     const diagnostico=codes.find(code=>raw.includes(code))||
       (/timeout|timed out|time.*exceeded|waiting failed/i.test(raw)?"tiempo_agotado":"consulta_no_confirmada");
+    const extra=diagnostico==="fila_no_verificada"?(()=>{
+      const campo=raw.match(/campo=(orden|expediente|denominacion|clase)/)?.[1]||"desconocido";
+      const fila=Number(raw.match(/fila=(\d+)/)?.[1]||0);
+      const clase=raw.match(/clase_listada=([^;]*)/)?.[1]?.trim()||"";
+      const expediente=raw.match(/expediente=([^;]*)/)?.[1]?.trim()||"";
+      return {campo,fila:Number.isInteger(fila)&&fila>=1&&fila<=30?fila:null,
+        clase_listada:clase.slice(0,85),expediente: /^\d{1,20}$/.test(expediente)?expediente:null};
+    })():null;
     return respond({ok:false,error:"consulta_no_confirmada",codigo:diagnostico,fase:phase,
+      detalle_fila:extra,
       mensaje:"MARCANET no entregó resultados completos y validados en esta ejecución."},503);
   }
  }
