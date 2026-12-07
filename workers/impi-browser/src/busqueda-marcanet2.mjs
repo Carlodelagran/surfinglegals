@@ -3,11 +3,12 @@ import {launch} from "@cloudflare/playwright";
 const FORM_URL="https://marcanet2.impi.gob.mx/fonetica";
 function validateCapture(snapshot,query){
  const {total,pageNumber,pageCount,rows,filters}=snapshot;
- if(!filters.includes("Búsqueda: "+query.marca)||!filters.includes("Clases: "+query.clase))
+ if(!filters.toLocaleUpperCase("es-MX").includes(("Búsqueda: "+query.marca).toLocaleUpperCase("es-MX"))||
+    !filters.includes("Clases: "+query.clase))
    throw Error("filtros_no_confirmados");
  if(!Number.isSafeInteger(total)||total<0||total>100000)
    throw Error("total_no_verificado");
- if(pageNumber!==1||!Number.isSafeInteger(pageCount)||pageCount<1)throw Error("paginacion_no_confirmada");
+ if(total>0&&(pageNumber!==1||!Number.isSafeInteger(pageCount)||pageCount<1))throw Error("paginacion_no_confirmada");
  if(rows.length!==Math.min(total,30))throw Error("pagina_incompleta");
  const seen=new Set();
  for(let i=0;i<rows.length;i++){
@@ -45,20 +46,26 @@ export async function searchMarcanet2(env,query){
   await btn.click({timeout:15000});
   await page.waitForFunction((expected)=>{
     const text=document.body?.innerText||"";
+    const term=text.toLocaleUpperCase("es-MX").includes(("Búsqueda: "+expected.marca).toLocaleUpperCase("es-MX"));
     return /Se encontraron\s+[0-9]+\s+similitudes/i.test(text)&&
-      text.includes("Búsqueda: "+expected.marca)&&
-      text.includes("Clases: "+expected.clase)&&
-      /Página\s+1\s+de\s+[0-9]+/i.test(text);
+      term&&text.includes("Clases: "+expected.clase);
   },query,{timeout:45000});
-  const sizeSelect=page.locator(".pagination-tools .page-size-selector select");
-  if(await sizeSelect.count()!==1)throw Error("selector_tamano_ambiguo");
-  await sizeSelect.selectOption("30",{timeout:12000});
-  await page.waitForFunction(()=>{
-    const body=document.body?.innerText||"";
-    const m=body.match(/Se encontraron\s+([0-9]+)\s+similitudes/i);
-    if(!m)return false;
-    return document.querySelectorAll("table tbody tr").length===Math.min(Number(m[1]),30);
-  },null,{timeout:20000});
+  const announced=await page.evaluate(()=>{
+    const match=(document.body?.innerText||"").match(/Se encontraron\s+([0-9]+)\s+similitudes/i);
+    return match?Number(match[1]):null;
+  });
+  if(!Number.isSafeInteger(announced))throw Error("conteo_no_confirmado");
+  if(announced>0){
+    const sizeSelect=page.locator(".pagination-tools .page-size-selector select");
+    if(await sizeSelect.count()!==1)throw Error("selector_tamano_ambiguo");
+    await sizeSelect.selectOption("30",{timeout:12000});
+    await page.waitForFunction(()=>{
+      const body=document.body?.innerText||"";
+      const m=body.match(/Se encontraron\s+([0-9]+)\s+similitudes/i);
+      if(!m||!/Página\s+1\s+de\s+[0-9]+/i.test(body))return false;
+      return document.querySelectorAll("table tbody tr").length===Math.min(Number(m[1]),30);
+    },null,{timeout:20000});
+  }
   const snapshot=await page.evaluate(()=>{
     const body=document.body?.innerText||"";
     const count=body.match(/Se encontraron\s+([0-9]+)\s+similitudes/i);
