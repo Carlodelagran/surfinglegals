@@ -50,7 +50,7 @@ footer{text-align:center;border-top:1px solid #ffffff22;padding:25px;color:#d5d2
 <main>
 <p class="tag">SURFING LEGALS · PROPIEDAD INTELECTUAL</p>
 <h1>Busca antecedentes de <span>tu marca</span></h1>
-<p class="intro">Consulta antecedentes fonéticos en MARCANET, el sistema del IMPI. Esta herramienta muestra resultados de una búsqueda automatizada; la existencia de antecedentes no significa, por sí sola, que tu marca no pueda registrarse.</p>
+<p class="intro">Consulta preliminar de hasta 30 antecedentes fonéticos en MARCANET 2.0, el sistema del IMPI. Esta herramienta muestra resultados de una búsqueda automatizada; la existencia de antecedentes no significa, por sí sola, que tu marca no pueda registrarse.</p>
 <div class="layout">
 <section class="panel" aria-labelledby="titulo-busqueda">
 <h2 id="titulo-busqueda">Consulta de antecedentes</h2>
@@ -78,8 +78,8 @@ footer{text-align:center;border-top:1px solid #ffffff22;padding:25px;color:#d5d2
 <div class="summary"><h2 id="resumen">Resultados</h2><span id="conteo" class="count"></span></div>
 <p id="meta" class="muted"></p>
 <p id="advertencia" class="notice"></p>
-<div class="overflow"><table><thead><tr><th>#</th><th>Denominación</th><th>Expediente</th><th>Registro</th><th>Titular</th><th>Clase</th></tr></thead><tbody id="filas"></tbody></table></div>
-<p class="notice">Se presentan hasta 25 antecedentes como muestra. Un registro sin número de concesión no acredita por sí solo que esté rechazado o abandonado. <a href="https://acervomarcas.impi.gob.mx:8181/marcanet/vistas/common/datos/bsqFoneticaCompleta.pgi" target="_blank" rel="noopener noreferrer">Consultar MARCANET</a>.</p>
+<div class="overflow"><table><thead><tr><th>#</th><th>Denominación</th><th>Expediente</th><th>Registro</th><th>Clase</th><th>Estatus mostrado</th></tr></thead><tbody id="filas"></tbody></table></div>
+<p class="notice">Se presentan hasta 30 antecedentes de la primera página de resultados. El estatus mostrado proviene del listado y debe verificarse en el expediente; la consulta no garantiza registrabilidad. <a href="https://marcanet2.impi.gob.mx/fonetica" target="_blank" rel="noopener noreferrer">Consultar MARCANET</a>.</p>
 <a id="pedir-analisis" class="cta" href="mailto:carlos@surfinglegals.com?subject=Revisi%C3%B3n%20de%20marca">Solicitar revisión de mis resultados</a>
 </section>
 </main>
@@ -94,24 +94,24 @@ form.addEventListener("submit",async event=>{
  event.preventDefault();if(!form.reportValidity())return;
  const token=window.turnstile?.getResponse();
  if(!token){status.textContent="Completa la verificación de seguridad para consultar.";return;}
- button.disabled=true;result.hidden=true;status.textContent="Consultando MARCANET; espera unos segundos…";
+ button.disabled=true;result.hidden=true;status.textContent="Consultando MARCANET 2.0…";
  const marca=form.elements.marca.value.trim(),numero=form.elements.clase.value.trim();
  try{
   const response=await fetch("/api/marcas/consulta",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({marca,clase:numero,turnstile_token:token})});
   const data=await response.json();
   if(!response.ok||data.ok!==true){status.textContent=data.mensaje||"No fue posible obtener una búsqueda validada. Intenta nuevamente.";return;}
   document.getElementById("resumen").textContent="“"+data.marca+"” · Clase "+data.clase;
-  document.getElementById("conteo").textContent=data.total_capturado+" antecedentes";
+  document.getElementById("conteo").textContent=data.total_capturado+" de "+data.total_oficial+" similitudes";
   document.getElementById("meta").textContent="Origen: "+data.fuente+" · Fecha de consulta: "+new Date(data.fecha_consulta).toLocaleString("es-MX");
   document.getElementById("advertencia").textContent=data.advertencia;
   const tbody=document.getElementById("filas");tbody.replaceChildren();
   for(const r of data.antecedentes){
    const tr=document.createElement("tr");
-   for(const key of ["orden","denominacion","expediente","registro","titular","clase"]){const td=document.createElement("td");td.textContent=String(r[key]??"");tr.append(td);}
+   for(const key of ["orden","denominacion","expediente","registro","clase","estatus"]){const td=document.createElement("td");td.textContent=String(r[key]??"");tr.append(td);}
    tbody.append(tr);
   }
   const subject="Revisión jurídica de "+marca+" / clase "+numero;
-  const body="Hola, Surfing Legals. Solicito revisar los antecedentes de la marca "+marca+" en clase "+numero+". La búsqueda mostró "+data.total_capturado+" antecedentes. Agradeceré información sobre el análisis jurídico y honorarios.";
+  const body="Hola, Surfing Legals. Solicito revisar los antecedentes de la marca "+marca+" en clase "+numero+". La búsqueda mostró "+data.total_oficial+" similitudes y "+data.total_capturado+" antecedentes visibles. Agradeceré información sobre el análisis jurídico y honorarios.";
   const mailto="mailto:carlos@surfinglegals.com?subject="+encodeURIComponent(subject)+"&body="+encodeURIComponent(body);
   document.getElementById("pedir-analisis").href=mailto;document.getElementById("contacto").href=mailto;
   result.hidden=false;status.textContent="Consulta completada.";result.scrollIntoView({behavior:"smooth",block:"start"});
