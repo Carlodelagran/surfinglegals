@@ -5,7 +5,7 @@ function validateCapture(snapshot,query){
  const {total,pageNumber,pageCount,rows,filters}=snapshot;
  if(!filters.includes("Búsqueda: "+query.marca)||!filters.includes("Clases: "+query.clase))
    throw Error("filtros_no_confirmados");
- if(!Number.isSafeInteger(total)||total<0||total>3000)
+ if(!Number.isSafeInteger(total)||total<0||total>100000)
    throw Error("total_no_verificado");
  if(pageNumber!==1||!Number.isSafeInteger(pageCount)||pageCount<1)throw Error("paginacion_no_confirmada");
  if(rows.length!==Math.min(total,30))throw Error("pagina_incompleta");
