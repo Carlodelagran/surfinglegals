@@ -75,7 +75,7 @@ footer{text-align:center;border-top:1px solid #ffffff22;padding:25px;color:#d5d2
 <button type="button" id="sugerir-clases">Explorar clases relacionadas</button>
 <p id="mensaje-clases" class="notice" aria-live="polite"></p>
 <div id="sugerencias-clases" class="class-suggestions" hidden></div>
-<p class="notice">Orientación preliminar basada en actividades identificadas, no en una evaluación jurídica completa. Si la descripción es ambigua no se sugiere clase. Pueden existir otras clases pertinentes. Contrasta la descripción con <a href="https://clasniza.impi.gob.mx/Paginas/InicioGMx.aspx" target="_blank" rel="noopener noreferrer">CLASNIZA del IMPI</a> y con la <a href="https://nclpub.wipo.int/esen/home.xhtml?version=20260101" target="_blank" rel="noopener noreferrer">Clasificación de Niza 2026 de la OMPI</a>.</p>
+<p class="notice">Orientación preliminar que combina reglas conservadoras con búsqueda de términos oficiales de Niza 2026, cuando el catálogo está disponible. La coincidencia de textos no equivale a un dictamen jurídico. Pueden existir otras clases pertinentes. © OMPI/WIPO, Clasificación de Niza 2026. Contrasta la descripción con <a href="https://clasniza.impi.gob.mx/Paginas/InicioGMx.aspx" target="_blank" rel="noopener noreferrer">CLASNIZA del IMPI</a> y con la <a href="https://nclpub.wipo.int/esen/home.xhtml?version=20260101" target="_blank" rel="noopener noreferrer">Clasificación de Niza 2026 de la OMPI</a>.</p>
 </div>
 <label for="clase">Clase de Niza para consultar en el IMPI</label>
 <select id="clase" name="clase" required><option value="" selected disabled>Selecciona una clase (1 a 45)</option></select>
@@ -147,7 +147,7 @@ const guideRules=[
  {terms:["hotel","hospedaje","alojamiento temporal"],choices:[{n:43,reason:"Servicios de hospedaje temporal."}]}
 ];
 const hasTerm=(text,term)=>(" "+text+" ").includes(" "+term+" ");
-document.getElementById("sugerir-clases").addEventListener("click",()=>{
+document.getElementById("sugerir-clases").addEventListener("click",async ()=>{
  const input=document.getElementById("actividad").value.trim();
  const msg=document.getElementById("mensaje-clases"),list=document.getElementById("sugerencias-clases");
  list.replaceChildren();list.hidden=true;
@@ -161,6 +161,23 @@ document.getElementById("sugerir-clases").addEventListener("click",()=>{
    if(!found.has(c.n))found.set(c.n,c.reason);
   }
  }
+ let catalogResult=null;
+ try{
+  const engine=await import("./niza-engine.js");
+  catalogResult=await engine.searchNice(input,{maxClasses:5});
+ }catch(e){
+  // Until the official catalog is installed, retain the conservative guide.
+  console.info("Catálogo de Niza aún no disponible en esta vista");
+ }
+ const evidence=new Map((catalogResult?.classes||[]).map(x=>[x.n,x]));
+ if(!found.size&&catalogResult?.classes?.length){
+  for(const suggestion of catalogResult.classes.slice(0,3)){
+   if(suggestion.score<8)continue;
+   const official=suggestion.examples[0];
+   found.set(suggestion.n,"Coincidencia textual con el catálogo Niza 2026: "+official.term+
+     " (número de base "+official.base+"). Confirma si describe exactamente tu producto o servicio.");
+  }
+ }
  if(!found.size){
   msg.textContent="No podemos identificar una clase con suficiente certeza a partir de esta descripción. Precisa qué producto vendes, qué servicio realizas o si fabricas bajo marca propia; también puedes elegir manualmente una clase.";
   return;
@@ -169,7 +186,10 @@ document.getElementById("sugerir-clases").addEventListener("click",()=>{
  for(const [n,reason] of [...found.entries()].slice(0,4)){
   const btn=document.createElement("button");btn.type="button";btn.className="class-choice";
   const strong=document.createElement("strong");strong.textContent="Clase "+n+" — "+catalog[n-1][0];
-  const span=document.createElement("span");span.textContent=reason+" Seleccionar esta clase para la consulta.";
+  const span=document.createElement("span");
+  const ref=evidence.get(n)?.examples?.[0];
+  span.textContent=reason+(ref?" Referencia OMPI: "+ref.term+" (base "+ref.base+").":"")+
+    " Seleccionar esta clase para la consulta.";
   btn.append(strong,span);
   btn.addEventListener("click",()=>{
    clase.value=String(n);clase.dispatchEvent(new Event("change"));
