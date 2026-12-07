@@ -22,11 +22,11 @@ export async function probeMarcanet2(env){
   const options=page.locator("mat-option");
   await options.first().waitFor({state:"visible",timeout:15000});
   const available=await options.allTextContents();
-  const selectedIndex=available.findIndex(t=>/(^|\\D)41(\\D|$)/.test(t));
+  const selectedIndex=available.findIndex(t=>t.trim().split(/[^0-9]+/).includes("41"));
   if(selectedIndex<0)throw Error("clase_41_no_encontrada");
   await options.nth(selectedIndex).click({timeout:15000});
   const chosen=await page.locator('mat-select[formcontrolname="clase"]').innerText();
-  if(!/(^|\\D)41(\\D|$)/.test(chosen))throw Error("clase_41_no_confirmada");
+  if(!chosen.trim().split(/[^0-9]+/).includes("41"))throw Error("clase_41_no_confirmada");
   phase="buscar";
   await page.locator("button.btn-search").click({timeout:20000});
   phase="esperando_resultados";
@@ -46,7 +46,7 @@ export async function probeMarcanet2(env){
      text:(tr.innerText||"").trim().slice(0,400)
     }))
    })).filter(t=>t.rows.length>0);
-   const lines=(document.body?.innerText||"").split(/\\n+/).map(t=>t.trim()).filter(Boolean);
+   const lines=(document.body?.innerText||"").split(String.fromCharCode(10)).map(t=>t.trim()).filter(Boolean);
    const around=lines.filter(t=>/similitud|resultado|expediente|página|elementos por página|items per page/i.test(t)).slice(0,24);
    return {tables,around,pageText:lines.slice(0,100).join(" | ").slice(0,3500)};
   });
