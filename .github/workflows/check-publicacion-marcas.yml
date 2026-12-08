@@ -24,6 +24,9 @@ jobs:
           node --check servicios/consulta-marca/niza-engine.js
           node --check functions/api/marcas/consulta.js
           node --check functions/_lib/impi-official.mjs
+          node --check functions/_lib/marcanet-fields.mjs
+      - name: Separación de marcas y titulares
+        run: node --test functions/marcanet-fields.test.mjs
       - name: Integridad de Niza
         run: |
           node - <<'NODE'
