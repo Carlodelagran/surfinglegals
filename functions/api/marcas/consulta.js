@@ -1,5 +1,6 @@
 /** Public MARCANET search gateway. Validates Turnstile server-side and never exposes the Worker key. */
 import {validateQuery} from "../../_lib/impi-official.mjs";
+import {splitDenominationHolders} from "../../_lib/marcanet-fields.mjs";
 const reply=(value,status=200)=>new Response(JSON.stringify(value),{
  status,headers:{"content-type":"application/json; charset=utf-8",
    "cache-control":"no-store","x-content-type-options":"nosniff"}
@@ -94,11 +95,14 @@ export async function onRequestPost({request,env}){
     fuente:"MARCANET 2.0 / IMPI (captura de navegador)",fecha_consulta:result.fecha_consulta,
     fuente_url:result.fuente_url,total_oficial:result.total_oficial,total_capturado:result.total_capturado,
     totalidad_verificada:result.totalidad_verificada===true,
-    antecedentes:result.antecedentes.slice(0,30).map(a=>({
-      orden:a.orden_original,denominacion:String(a.denominacion).slice(0,220),
-      expediente:String(a.expediente),registro:String(a.registro||"").slice(0,35),
-      titular:String(a.titular||"").slice(0,300),clase:String(a.clase).slice(0,80),
-      estatus:String(a.estatus_listado||"").slice(0,75)})),
+    antecedentes:result.antecedentes.slice(0,30).map(a=>{
+      const parsed=splitDenominationHolders(a.denominacion);
+      return {
+        orden:a.orden_original,denominacion:parsed.denominacion.slice(0,220),
+        expediente:String(a.expediente),registro:String(a.registro||"").slice(0,35),
+        titular:String(a.titular||parsed.titular||"").slice(0,300),clase:String(a.clase).slice(0,80),
+        estatus:String(a.estatus_listado||"").slice(0,75)};
+    }),
     advertencia:"Consulta preliminar: se muestran hasta 30 antecedentes, aunque el IMPI reporte más. No constituye una búsqueda exhaustiva ni un dictamen de registrabilidad."});
  }catch(e){
   console.error("IMPI public gateway:",String(e?.message||e));
