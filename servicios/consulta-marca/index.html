@@ -34,7 +34,7 @@ small,.notice{font-size:13px;color:#c9c4db;line-height:1.5}
 .summary{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:15px}
 .count{font-weight:700;color:#00e9c7;font-size:22px}
 .overflow{overflow-x:auto;border:1px solid #ffffff28;border-radius:11px}
-table{border-collapse:collapse;width:100%;min-width:640px;font-size:13px}
+table{border-collapse:collapse;width:100%;min-width:880px;font-size:13px}
 th,td{text-align:left;padding:12px 10px;border-bottom:1px solid #ffffff22;overflow-wrap:anywhere}
 th{color:#00e9c7}
 table tr:last-child td{border-bottom:0}
@@ -99,8 +99,8 @@ footer{text-align:center;border-top:1px solid #ffffff22;padding:25px;color:#d5d2
 <p id="meta" class="muted"></p>
 <p id="advertencia" class="notice"></p>
 <p id="sin-coincidencias" class="muted" hidden>El IMPI no reportó similitudes para esta denominación y clase en la consulta realizada. Esto no garantiza que la marca sea registrable.</p>
-<div class="overflow" id="tabla-resultados"><table><thead><tr><th>#</th><th>Denominación</th><th>Expediente</th><th>Registro</th><th>Clase</th><th>Estatus mostrado</th></tr></thead><tbody id="filas"></tbody></table></div>
-<p class="notice">Se presentan hasta 30 antecedentes de la primera página de resultados. El estatus mostrado proviene del listado y debe verificarse en el expediente; la consulta no garantiza registrabilidad. <a href="https://marcanet2.impi.gob.mx/fonetica" target="_blank" rel="noopener noreferrer">Consultar MARCANET</a>.</p>
+<div class="overflow" id="tabla-resultados"><table><thead><tr><th>#</th><th>Denominación</th><th>Titular(es) mostrado(s)</th><th>Expediente</th><th>Registro</th><th>Clase</th><th>Estatus mostrado</th></tr></thead><tbody id="filas"></tbody></table></div>
+<p class="notice">Se presentan hasta 30 antecedentes de la primera página de resultados. Los titulares y estatus se reproducen solo cuando aparecen en el listado; los datos faltantes deben verificarse en el expediente; la consulta no garantiza registrabilidad. <a href="https://marcanet2.impi.gob.mx/fonetica" target="_blank" rel="noopener noreferrer">Consultar MARCANET</a>.</p>
 <a id="pedir-analisis" class="cta" href="mailto:carlos@surfinglegals.com?subject=Revisi%C3%B3n%20de%20marca">Solicitar revisión de mis resultados</a>
 </section>
 </main>
@@ -226,7 +226,7 @@ form.addEventListener("submit",async event=>{
   const tbody=document.getElementById("filas");tbody.replaceChildren();
   for(const r of data.antecedentes){
    const tr=document.createElement("tr");
-   for(const key of ["orden","denominacion","expediente","registro","clase","estatus"]){const td=document.createElement("td");td.textContent=String(r[key]??"");tr.append(td);}
+   for(const key of ["orden","denominacion","titular","expediente","registro","clase","estatus"]){const td=document.createElement("td");td.textContent=key==="estatus"&&!r.estatus?"No indicado en listado":key==="titular"&&!r.titular?"No indicado en listado":String(r[key]??"");tr.append(td);}
    tbody.append(tr);
   }
   const subject="Revisión jurídica de "+marca+" / clase "+numero;
