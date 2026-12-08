@@ -97,17 +97,18 @@ export async function searchMarcanet2(env,query){
       const registro=detail.match(/Reg\.\s*([0-9]+)/i);
       const estatus=detail.split(String.fromCharCode(10)).map(x=>x.trim()).find(x=>
         /^(En trámite|Concedido|Terminado|Negado|Abandonado|Caducado|Cancelado)$/i.test(x))||"";
-      const parsed=splitDenominationHolders(c[3]||"");
       return {orden_original:Number(c[0]),tipo_solicitud:c[1]||"",
         expediente:expediente?.[1]||"",registro:registro?.[1]||"",
-        estatus_listado:estatus,denominacion:parsed.denominacion,
-        clase:c[4]||"",titular:parsed.titular};
+        estatus_listado:estatus,denominacion:c[3]||"",
+        clase:c[4]||"",titular:""};
     });
     return {total:count?Number(count[1]):null,
       pageNumber:pagination?Number(pagination[1]):null,
       pageCount:pagination?Number(pagination[2]):null,
       filters,rows};
   });
+  // La callback de page.evaluate corre en Chromium; normalizar aquí en Worker.
+  snapshot.rows=snapshot.rows.map(r=>({...r,...splitDenominationHolders(r.denominacion)}));
   fase="validacion";
   validateCapture(snapshot,query);
   return {ok:true,schema:"sl.impi.captura.navegador.v2",
