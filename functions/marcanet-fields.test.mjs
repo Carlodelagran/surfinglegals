@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {splitDenominationHolders} from "../_lib/marcanet-fields.mjs";
+import {splitDenominationHolders} from "./_lib/marcanet-fields.mjs";
 
 test("separa denominación y titulares del listado real de MARCANET",()=>{
  assert.deepEqual(splitDenominationHolders("RENO Titulares IMPORTARENO, S.A. DE C.V., ARTRA TRANSMISIONES, S.A. DE C.V."),
