@@ -1,5 +1,6 @@
 /** MARCANET 2.0: limited verified first-page search. Never claims exhaustive results. */
 import {launch} from "@cloudflare/playwright";
+import {splitDenominationHolders} from "./marcanet-fields.mjs";
 const FORM_URL="https://marcanet2.impi.gob.mx/fonetica";
 function validateCapture(snapshot,query){
  const {total,pageNumber,pageCount,rows,filters}=snapshot;
@@ -96,9 +97,11 @@ export async function searchMarcanet2(env,query){
       const registro=detail.match(/Reg\.\s*([0-9]+)/i);
       const estatus=detail.split(String.fromCharCode(10)).map(x=>x.trim()).find(x=>
         /^(En trámite|Concedido|Terminado|Negado|Abandonado|Caducado|Cancelado)$/i.test(x))||"";
+      const parsed=splitDenominationHolders(c[3]||"");
       return {orden_original:Number(c[0]),tipo_solicitud:c[1]||"",
         expediente:expediente?.[1]||"",registro:registro?.[1]||"",
-        estatus_listado:estatus,denominacion:c[3]||"",clase:c[4]||"",titular:""};
+        estatus_listado:estatus,denominacion:parsed.denominacion,
+        clase:c[4]||"",titular:parsed.titular};
     });
     return {total:count?Number(count[1]):null,
       pageNumber:pagination?Number(pagination[1]):null,
