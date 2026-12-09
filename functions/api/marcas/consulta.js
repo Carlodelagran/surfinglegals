@@ -92,7 +92,7 @@ export async function onRequestPost({request,env}){
     result.total_capturado!==Math.min(result.total_oficial,30)||
     result.totalidad_verificada!==(result.total_oficial===result.total_capturado))return disabled();
   return reply({ok:true,marca:query.marca,clase:query.clase,
-    fuente:"MARCANET 2.0 / IMPI (captura de navegador)",fecha_consulta:result.fecha_consulta,
+    fuente:"Sistema público de consulta de marcas del IMPI (captura automatizada)",fecha_consulta:result.fecha_consulta,
     fuente_url:result.fuente_url,total_oficial:result.total_oficial,total_capturado:result.total_capturado,
     totalidad_verificada:result.totalidad_verificada===true,
     antecedentes:result.antecedentes.slice(0,30).map(a=>{
