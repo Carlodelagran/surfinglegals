@@ -49,6 +49,9 @@ table tr:last-child td{border-bottom:0}
 .class-choice strong{color:#00e9c7}
 .class-choice span{display:block;font-weight:400;font-size:13px;margin-top:4px}
 .action-panel{border-top:1px solid #ffffff28;margin-top:21px;padding-top:20px}
+.wa-floating{position:fixed;right:22px;bottom:22px;z-index:30;background:#15803d;color:white!important;border-radius:999px;padding:13px 19px;text-decoration:none;font-weight:700;box-shadow:0 5px 20px #0007;border:2px solid #fff2}
+.wa-floating:hover,.wa-floating:focus-visible{background:#166534}
+@media(max-width:500px){.wa-floating{right:12px;bottom:12px;padding:12px 15px;font-size:14px}}
 footer{text-align:center;border-top:1px solid #ffffff22;padding:25px;color:#d5d2e3;font-size:13px}
 [hidden]{display:none!important}
 @media(max-width:780px){.layout{grid-template-columns:1fr}main{padding-top:36px}.panel{padding:19px}}
@@ -89,7 +92,7 @@ footer{text-align:center;border-top:1px solid #ffffff22;padding:25px;color:#d5d2
 <p class="tag">REVISIÓN PROFESIONAL</p>
 <h2>El resultado de la búsqueda es solo el principio.</h2>
 <p class="muted">Para valorar la viabilidad jurídica de una marca revisamos, entre otros aspectos, la semejanza fonética, gráfica y conceptual, los productos o servicios y la situación jurídica de los antecedentes relevantes.</p>
-<div class="action-panel"><a class="cta" id="contacto" href="mailto:carlos@surfinglegals.com?subject=Consulta%20jur%C3%ADdica%20de%20marca">Solicitar análisis jurídico</a></div>
+<div class="action-panel"><a class="cta" id="contacto" href="https://wa.me/525549658672?text=Hola%2C%20Surfing%20Legals.%20Me%20interesa%20solicitar%20un%20an%C3%A1lisis%20jur%C3%ADdico%20de%20mi%20marca.%20%C2%BFPodr%C3%ADan%20informarme%20sobre%20el%20servicio%20y%20sus%20honorarios%3F" target="_blank" rel="noopener noreferrer">Solicitar análisis jurídico por WhatsApp</a></div>
 <p class="notice">La búsqueda no constituye una opinión legal ni garantiza la concesión de un registro.</p>
 </aside>
 </div>
@@ -101,9 +104,10 @@ footer{text-align:center;border-top:1px solid #ffffff22;padding:25px;color:#d5d2
 <p id="sin-coincidencias" class="muted" hidden>El IMPI no reportó similitudes para esta denominación y clase en la consulta realizada. Esto no garantiza que la marca sea registrable.</p>
 <div class="overflow" id="tabla-resultados"><table><thead><tr><th>#</th><th>Denominación</th><th>Titular(es) mostrado(s)</th><th>Expediente</th><th>Registro</th><th>Clase</th><th>Estatus mostrado</th></tr></thead><tbody id="filas"></tbody></table></div>
 <p class="notice">Se presentan hasta 30 antecedentes de la primera página de resultados. Los titulares y estatus se reproducen solo cuando aparecen en el listado; los datos faltantes deben verificarse en el expediente; la consulta no garantiza registrabilidad. <a href="https://marcanet2.impi.gob.mx/fonetica" target="_blank" rel="noopener noreferrer">Consultar fuente oficial del IMPI</a>.</p>
-<a id="pedir-analisis" class="cta" href="mailto:carlos@surfinglegals.com?subject=Revisi%C3%B3n%20de%20marca">Solicitar revisión de mis resultados</a>
+<a id="pedir-analisis" class="cta" href="https://wa.me/525549658672?text=Hola%2C%20Surfing%20Legals.%20Me%20interesa%20solicitar%20un%20an%C3%A1lisis%20jur%C3%ADdico%20de%20mi%20marca.%20%C2%BFPodr%C3%ADan%20informarme%20sobre%20el%20servicio%20y%20sus%20honorarios%3F" target="_blank" rel="noopener noreferrer">Solicitar revisión por WhatsApp</a>
 </section>
 </main>
+<a class="wa-floating" id="whatsapp-flotante" href="https://wa.me/525549658672?text=Hola%2C%20Surfing%20Legals.%20Me%20interesa%20solicitar%20un%20an%C3%A1lisis%20jur%C3%ADdico%20de%20mi%20marca.%20%C2%BFPodr%C3%ADan%20informarme%20sobre%20el%20servicio%20y%20sus%20honorarios%3F" target="_blank" rel="noopener noreferrer" aria-label="Contactar a Surfing Legals por WhatsApp">WhatsApp</a>
 <footer>© Surfing Legals 2026 · <a href="../../aviso-de-privacidad/">Aviso de privacidad</a></footer>
 <script>
 (()=>{
@@ -229,10 +233,9 @@ form.addEventListener("submit",async event=>{
    for(const key of ["orden","denominacion","titular","expediente","registro","clase","estatus"]){const td=document.createElement("td");td.textContent=key==="estatus"&&!r.estatus?"No indicado en listado":key==="titular"&&!r.titular?"No indicado en listado":String(r[key]??"");tr.append(td);}
    tbody.append(tr);
   }
-  const subject="Revisión jurídica de "+marca+" / clase "+numero;
-  const body="Hola, Surfing Legals. Solicito revisar los antecedentes de la marca "+marca+" en clase "+numero+". La búsqueda mostró "+data.total_oficial+" similitudes y "+data.total_capturado+" antecedentes visibles. Agradeceré información sobre el análisis jurídico y honorarios.";
-  const mailto="mailto:carlos@surfinglegals.com?subject="+encodeURIComponent(subject)+"&body="+encodeURIComponent(body);
-  document.getElementById("pedir-analisis").href=mailto;document.getElementById("contacto").href=mailto;
+  const mensaje="Hola, Surfing Legals. Realicé una consulta preliminar de la marca "+marca+" en la clase "+numero+". El sistema público del IMPI reportó "+data.total_oficial+" similitudes y mostró "+data.total_capturado+" antecedentes. Me interesa solicitar un análisis jurídico de registrabilidad. ¿Podrían informarme sobre el servicio y sus honorarios?";
+  const enlaceWhatsApp="https://wa.me/525549658672?text="+encodeURIComponent(mensaje);
+  for(const id of ["pedir-analisis","contacto","whatsapp-flotante"])document.getElementById(id).href=enlaceWhatsApp;
   result.hidden=false;status.textContent="Consulta completada.";result.scrollIntoView({behavior:"smooth",block:"start"});
  }catch{status.textContent="No pudimos completar la consulta. No mostramos datos simulados.";}
  finally{button.disabled=false;window.turnstile?.reset();}
