@@ -1,0 +1,45 @@
+name: Verificar publicación de consulta de marca
+on:
+  pull_request:
+    paths:
+      - 'servicios/consulta-marca/**'
+      - 'functions/api/marcas/**'
+      - 'functions/_lib/**'
+      - '.github/workflows/check-publicacion-marcas.yml'
+  push:
+    branches: [release/consulta-marca-publica]
+permissions:
+  contents: read
+jobs:
+  validar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Sintaxis
+        run: |
+          node --check servicios/consulta-marca/niza-engine.js
+          node --check functions/api/marcas/consulta.js
+          node --check functions/_lib/impi-official.mjs
+          node --check functions/_lib/marcanet-fields.mjs
+      - name: Separación de marcas y titulares
+        run: node --test functions/marcanet-fields.test.mjs
+      - name: Integridad de Niza
+        run: |
+          node - <<'NODE'
+          const fs=require('node:fs'),assert=require('node:assert/strict');
+          const doc=JSON.parse(fs.readFileSync('servicios/consulta-marca/niza-2026.json','utf8'));
+          assert.equal(doc.schema,'surfinglegals.niza.2026.v1');
+          assert.equal(doc.edition,'NCL(13-2026)');
+          assert.ok(Array.isArray(doc.entries)&&doc.entries.length>=10000);
+          assert.equal(Object.keys(doc.class_headings||{}).length,45);
+          for(const r of doc.entries){
+            assert.ok(Array.isArray(r)&&r.length>=3);
+            assert.ok(Number.isInteger(Number(r[0]))&&Number(r[0])>=1&&Number(r[0])<=45);
+            assert.ok(String(r[1]).trim()&&String(r[2]).trim());
+          }
+          console.log('Niza 2026:',doc.entries.length,'terminos');
+          NODE

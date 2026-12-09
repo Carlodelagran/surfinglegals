@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Buscador de marcas IMPI | Surfing Legals</title>
+<meta name="description" content="Consulta antecedentes de marcas en México mediante una búsqueda fonética en MARCANET del IMPI. Revisión jurídica profesional con Surfing Legals.">
+<meta name="robots" content="index,follow">
+<link rel="stylesheet" href="../../style.css">
+<style>
+body{margin:0;background:#1c1937;color:#faf9ff;font-family:Arial,Helvetica,sans-serif}
+nav{display:flex;justify-content:space-between;align-items:center;padding:20px max(4%,20px);border-bottom:1px solid #ffffff28}
+nav a{color:#fff;text-decoration:none;font-size:13px;letter-spacing:1px}
+nav img{width:34px;height:auto}
+main{max-width:1090px;margin:auto;padding:54px 22px 90px}
+.tag{color:#00e9c7;font-size:12px;font-weight:700;letter-spacing:2px;text-transform:uppercase}
+h1{font-size:clamp(32px,5vw,62px);line-height:1.08;margin:14px 0 16px;color:#fff}
+h1 span{color:#00e9c7}
+.intro{max-width:760px;color:#d8d5e6;line-height:1.65;font-size:17px}
+.layout{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(265px,.6fr);gap:22px;margin-top:32px}
+.panel{background:#24213e;border:1px solid #ffffff2c;border-radius:17px;padding:25px;min-width:0}
+h2{font-size:24px;color:#fff;margin:0 0 13px}
+p,li{line-height:1.6}
+.muted{color:#d5d2e3}
+label{display:block;margin:17px 0 7px;font-size:14px;font-weight:700}
+input,select,textarea{box-sizing:border-box;width:100%;font:inherit;font-size:16px;padding:13px;border:1px solid #85809e;border-radius:10px;background:#141329;color:#fff}
+button,.cta{display:inline-block;background:#00e9c7;color:#17152c!important;border:0;border-radius:9px;padding:14px 17px;font:inherit;font-weight:700;text-decoration:none;cursor:pointer}
+button{margin-top:20px}button:disabled{opacity:.6;cursor:wait}
+a{color:#00e9c7}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #e72efc;outline-offset:3px}
+small,.notice{font-size:13px;color:#c9c4db;line-height:1.5}
+.status{min-height:24px;color:#e7e4f1}
+.results{margin-top:23px}
+.summary{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:15px}
+.count{font-weight:700;color:#00e9c7;font-size:22px}
+.overflow{overflow-x:auto;border:1px solid #ffffff28;border-radius:11px}
+table{border-collapse:collapse;width:100%;min-width:880px;font-size:13px}
+th,td{text-align:left;padding:12px 10px;border-bottom:1px solid #ffffff22;overflow-wrap:anywhere}
+th{color:#00e9c7}
+table tr:last-child td{border-bottom:0}
+.class-help{border:1px solid #ffffff32;border-radius:12px;padding:17px;margin-top:18px;background:#1c1a35}
+.class-help h3{margin:0;font-size:17px;color:#fff}
+.class-help label{margin:12px 0 6px}
+.class-help textarea{min-height:76px;resize:vertical}
+.class-help button{margin-top:12px;padding:10px 13px}
+.class-suggestions{display:grid;gap:9px;margin-top:12px}
+.class-choice{display:block;width:100%;margin:0;text-align:left;background:#312c50;color:#faf9ff!important;border:1px solid #ffffff45}
+.class-choice:hover,.class-choice:focus-visible{border-color:#00e9c7}
+.class-choice strong{color:#00e9c7}
+.class-choice span{display:block;font-weight:400;font-size:13px;margin-top:4px}
+.action-panel{border-top:1px solid #ffffff28;margin-top:21px;padding-top:20px}
+footer{text-align:center;border-top:1px solid #ffffff22;padding:25px;color:#d5d2e3;font-size:13px}
+[hidden]{display:none!important}
+@media(max-width:780px){.layout{grid-template-columns:1fr}main{padding-top:36px}.panel{padding:19px}}
+</style>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+</head>
+<body>
+<nav aria-label="Navegación"><a href="../../"><img src="../../img/isotipo-surfing-legals.svg" alt="Surfing Legals"></a><a href="../../quienes-somos/">QUIÉNES SOMOS</a></nav>
+<main>
+<p class="tag">SURFING LEGALS · PROPIEDAD INTELECTUAL</p>
+<h1>Busca antecedentes de <span>tu marca</span></h1>
+<p class="intro">Consulta preliminar de hasta 30 antecedentes fonéticos en MARCANET 2.0, el sistema del IMPI. Esta herramienta muestra resultados de una búsqueda automatizada; la existencia de antecedentes no significa, por sí sola, que tu marca no pueda registrarse.</p>
+<div class="layout">
+<section class="panel" aria-labelledby="titulo-busqueda">
+<h2 id="titulo-busqueda">Consulta de antecedentes</h2>
+<form id="form">
+<label for="marca">Denominación que deseas consultar</label>
+<input id="marca" name="marca" required minlength="3" maxlength="100" autocomplete="off" placeholder="Ej. RETRO GAME FEST">
+<div class="class-help" aria-labelledby="clase-ayuda-titulo">
+<h3 id="clase-ayuda-titulo">¿No sabes en qué clase registrar tu marca?</h3>
+<p class="notice">Describe lo que venderás u ofrecerás. Te mostraremos clases para explorar, antes de la búsqueda.</p>
+<label for="actividad">¿Qué productos o servicios ofrecerás?</label>
+<textarea id="actividad" maxlength="350" placeholder="Ej. Organizo torneos y festivales de videojuegos"></textarea>
+<button type="button" id="sugerir-clases">Explorar clases relacionadas</button>
+<p id="mensaje-clases" class="notice" aria-live="polite"></p>
+<div id="sugerencias-clases" class="class-suggestions" hidden></div>
+<p class="notice">Orientación preliminar que combina reglas conservadoras con búsqueda de términos oficiales de Niza 2026, cuando el catálogo está disponible. La coincidencia de textos no equivale a un dictamen jurídico. Pueden existir otras clases pertinentes. © OMPI/WIPO, Clasificación de Niza 2026. Contrasta la descripción con <a href="https://clasniza.impi.gob.mx/Paginas/InicioGMx.aspx" target="_blank" rel="noopener noreferrer">CLASNIZA del IMPI</a> y con la <a href="https://nclpub.wipo.int/esen/home.xhtml?version=20260101" target="_blank" rel="noopener noreferrer">Clasificación de Niza 2026 de la OMPI</a>.</p>
+</div>
+<label for="clase">Clase de Niza para consultar en el IMPI</label>
+<select id="clase" name="clase" required><option value="" selected disabled>Selecciona una clase (1 a 45)</option></select>
+<p class="notice" id="clase-descripcion">Puedes elegir manualmente cualquier clase. Se muestran descripciones orientativas para facilitar la elección.</p>
+<div class="cf-turnstile" data-sitekey="0x4AAAAAAGFT_RMcruxZcsJb" data-theme="dark"></div>
+<button type="submit" id="enviar">Buscar antecedentes en el IMPI</button>
+<p id="status" class="status" aria-live="polite"></p>
+</form>
+</section>
+<aside class="panel">
+<p class="tag">REVISIÓN PROFESIONAL</p>
+<h2>El resultado de la búsqueda es solo el principio.</h2>
+<p class="muted">Para valorar la viabilidad jurídica de una marca revisamos, entre otros aspectos, la semejanza fonética, gráfica y conceptual, los productos o servicios y la situación jurídica de los antecedentes relevantes.</p>
+<div class="action-panel"><a class="cta" id="contacto" href="mailto:carlos@surfinglegals.com?subject=Consulta%20jur%C3%ADdica%20de%20marca">Solicitar análisis jurídico</a></div>
+<p class="notice">La búsqueda no constituye una opinión legal ni garantiza la concesión de un registro.</p>
+</aside>
+</div>
+<section class="panel results" id="resultado" hidden aria-live="polite">
+<p class="tag">ANTECEDENTES CAPTURADOS DE MARCANET</p>
+<div class="summary"><h2 id="resumen">Resultados</h2><span id="conteo" class="count"></span></div>
+<p id="meta" class="muted"></p>
+<p id="advertencia" class="notice"></p>
+<p id="sin-coincidencias" class="muted" hidden>El IMPI no reportó similitudes para esta denominación y clase en la consulta realizada. Esto no garantiza que la marca sea registrable.</p>
+<div class="overflow" id="tabla-resultados"><table><thead><tr><th>#</th><th>Denominación</th><th>Titular(es) mostrado(s)</th><th>Expediente</th><th>Registro</th><th>Clase</th><th>Estatus mostrado</th></tr></thead><tbody id="filas"></tbody></table></div>
+<p class="notice">Se presentan hasta 30 antecedentes de la primera página de resultados. Los titulares y estatus se reproducen solo cuando aparecen en el listado; los datos faltantes deben verificarse en el expediente; la consulta no garantiza registrabilidad. <a href="https://marcanet2.impi.gob.mx/fonetica" target="_blank" rel="noopener noreferrer">Consultar MARCANET</a>.</p>
+<a id="pedir-analisis" class="cta" href="mailto:carlos@surfinglegals.com?subject=Revisi%C3%B3n%20de%20marca">Solicitar revisión de mis resultados</a>
+</section>
+</main>
+<footer>© Surfing Legals 2026 · <a href="../../aviso-de-privacidad/">Aviso de privacidad</a></footer>
+<script>
+(()=>{
+"use strict";
+const form=document.getElementById("form"),button=document.getElementById("enviar"),status=document.getElementById("status");
+const result=document.getElementById("resultado"),clase=document.getElementById("clase");
+// El servicio IMPI es opcional: la orientación Niza permanece disponible.
+button.disabled=true;
+status.textContent="Comprobando disponibilidad de consulta IMPI…";
+fetch("/api/marcas/consulta",{cache:"no-store"}).then(r=>r.json()).then(d=>{
+  if(d.enabled===true){button.disabled=false;status.textContent="Consulta de antecedentes disponible."}
+  else {status.textContent="La consulta automatizada del IMPI está en preparación. Puedes explorar clases de Niza y solicitar asesoría jurídica.";}
+}).catch(()=>{status.textContent="No podemos confirmar el servicio IMPI en este momento. La orientación de Niza sigue disponible.";});
+const catalog=[["Químicos para industria, ciencia y agricultura","quimicos fertilizantes resinas industriales"],["Pinturas, barnices y colorantes","pinturas barnices tintas colorantes"],["Cosméticos, perfumes y productos de limpieza","cosmeticos maquillaje cremas shampoo jabones detergentes"],["Aceites y grasas industriales, combustibles","gasolina combustibles lubricantes velas"],["Medicamentos y productos farmacéuticos","medicamentos farmaceuticos vitaminas desinfectantes"],["Metales comunes y materiales metálicos","acero hierro bridas piezas metalicas estructuras metalicas"],["Máquinas, motores y herramientas mecánicas","maquinas maquinaria rodamientos chumaceras equipos industriales"],["Herramientas manuales y cuchillería","herramientas manuales cuchillos tijeras"],["Software, equipos electrónicos y científicos","software aplicaciones descargables videojuegos descargables computadoras electronica"],["Aparatos e instrumentos médicos","instrumentos medicos protesis ortopedia"],["Aparatos de iluminación, calefacción y agua","filtros de agua aire acondicionado lamparas refrigeracion sanitarios"],["Vehículos y medios de transporte","automoviles motocicletas bicicletas vehiculos"],["Armas de fuego y municiones","armas municiones"],["Metales preciosos, joyería y relojes","joyeria relojes anillos pulseras"],["Instrumentos musicales","guitarras pianos instrumentos musicales"],["Papel, impresos y artículos de oficina","papel revistas impresas libros impresos papeleria"],["Caucho, plásticos semielaborados y aislantes","caucho plastico aislantes empaques"],["Cuero, maletas y artículos de viaje","cuero bolsas maletas carteras"],["Materiales de construcción no metálicos","cemento ladrillos materiales construccion vidrio construccion"],["Muebles y mobiliario","muebles sillas mesas colchones"],["Utensilios domésticos y de cocina","utensilios cocina vajillas vasos peines"],["Cuerdas, redes, tiendas y lonas","cuerdas redes carpas lonas"],["Hilos e hilados textiles","hilos textiles hilados"],["Telas y productos textiles para hogar","telas ropa de cama manteles textiles"],["Ropa, calzado y sombrerería","ropa playeras zapatos gorras uniformes"],["Encajes, botones y accesorios de costura","botones cierres bordados encajes"],["Alfombras y recubrimientos para pisos","alfombras tapetes pisos"],["Juguetes, juegos y artículos deportivos","juguetes juegos de mesa pelotas articulos deportivos"],["Carne, lácteos y alimentos procesados","carne queso leche yogur mermelada alimentos procesados"],["Café, pan, chocolate y productos de repostería","cafe pan chocolates pasteles galletas cereales"],["Productos agrícolas frescos, plantas y animales vivos","frutas verduras plantas semillas animales vivos"],["Cerveza y bebidas sin alcohol","cerveza refrescos jugos aguas bebidas sin alcohol"],["Bebidas alcohólicas excepto cerveza","vino tequila mezcal licores whisky"],["Tabaco y artículos para fumadores","tabaco cigarros cerillos"],["Publicidad, comercio y gestión empresarial","publicidad marketing tienda venta al por menor comercio administracion"],["Seguros, finanzas y negocios inmobiliarios","seguros finanzas credito bancos inmuebles bienes raices"],["Construcción, instalación y reparación","construccion reparacion mantenimiento instalaciones"],["Telecomunicaciones","telecomunicaciones telefonia transmision mensajes"],["Transporte, almacenaje y organización de viajes","transporte logistica mudanzas entregas viajes almacenaje"],["Tratamiento de materiales y fabricación por encargo","manufactura fabricacion a pedido maquila mecanizado tratamiento"],["Educación, entretenimiento, deportes y cultura","festivales videojuegos torneos conciertos eventos culturales capacitacion cursos espectaculos entretenimiento"],["Tecnología, investigación, diseño y software como servicio","desarrollo software plataformas saas investigacion ingenieria diseño tecnologico"],["Restaurantes, alimentos preparados y hospedaje","restaurante cafeteria bar alimentos preparados hospedaje hoteles"],["Servicios médicos, veterinarios y de belleza","consultorio medico dentista veterinaria peluqueria spa"],["Servicios jurídicos, seguridad y servicios personales","abogados despachos juridicos vigilancia seguridad servicios legales"]];
+for(let n=1;n<=45;n++){
+ const op=document.createElement("option");op.value=String(n);
+ op.textContent="Clase "+n+" — "+catalog[n-1][0];clase.append(op);
+}
+clase.addEventListener("change",()=>{
+ const d=catalog[Number(clase.value)-1];
+ document.getElementById("clase-descripcion").textContent=d
+  ?"Clase "+clase.value+": "+d[0]+". Verifica los productos o servicios específicos antes de solicitar el registro."
+  :"Selecciona una clase para conocer su descripción general.";
+});
+// Conservative classification guidance: activity-specific signals only.
+// Generic words such as "servicio", "venta" and "comercial" never trigger a class alone.
+const normal=s=>s.toLowerCase().normalize("NFD")
+ .replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9ñ ]/g," ").replace(/\s+/g," ").trim();
+const guideRules=[
+ {terms:["llanta","llantas","neumatico","neumaticos","cubierta de rueda","cubiertas de rueda"],
+  choices:[
+   {n:37,actions:["renovado","renovacion","renovar","recauchutado","recauchutar","vulcanizacion","vulcanizar","reparacion","reparar","mantenimiento","montaje","balanceo","servicio","servicios"],reason:"Reparación, mantenimiento y recauchutado de neumáticos."},
+   {n:35,actions:["venta","vender","comercio","comercializacion","distribucion","tienda","mayoreo","menudeo"],reason:"Servicios de comercialización de llantas de terceros."},
+   {n:12,actions:["fabricacion","fabricar","produccion","producir","marca propia","nuestros productos","propias llantas"],reason:"Neumáticos como productos identificados con marca propia."}
+  ]},
+ {terms:["restaurante","restaurantes","cafeteria","cafeterias","cocina economica","taqueria","taquerias","comida preparada"],choices:[{n:43,reason:"Servicios de preparación y suministro de alimentos."}]},
+ {terms:["ropa","playeras","camisetas","zapatos","calzado","gorras","vestidos"],choices:[{n:25,reason:"Prendas de vestir, calzado o sombrerería como productos."}]},
+ {terms:["software","aplicacion","aplicaciones","plataforma digital","programa informatico"],choices:[
+   {n:42,actions:["desarrollo","desarrollar","saas","en linea","nube","servicio","plataforma"],reason:"Desarrollo o suministro de software en línea."},
+   {n:9,actions:["descargable","descargables","descarga","aplicacion movil","app"],reason:"Software o aplicaciones descargables."}
+ ]},
+ {terms:["festival","festivales","concierto","conciertos","torneo","torneos","evento cultural","eventos culturales","capacitacion","cursos"],choices:[{n:41,reason:"Organización de eventos, educación o entretenimiento."}]},
+ {terms:["abogado","abogados","despacho juridico","asesoria legal","servicios juridicos"],choices:[{n:45,reason:"Prestación de servicios jurídicos."}]},
+ {terms:["publicidad","marketing","agencia publicitaria"],choices:[{n:35,reason:"Servicios publicitarios o de promoción comercial."}]},
+ {terms:["medico","medicina clinica","dentista","veterinaria","consultorio"],choices:[{n:44,reason:"Prestación de servicios médicos o veterinarios."}]},
+ {terms:["construccion","remodelacion","plomeria","instalacion electrica"],choices:[{n:37,reason:"Servicios de construcción, instalación o reparación."}]},
+ {terms:["transporte","paqueteria","logistica","mensajeria","mudanzas"],choices:[{n:39,reason:"Servicios de transporte, entrega o logística."}]},
+ {terms:["hotel","hospedaje","alojamiento temporal"],choices:[{n:43,reason:"Servicios de hospedaje temporal."}]}
+];
+const hasTerm=(text,term)=>(" "+text+" ").includes(" "+term+" ");
+document.getElementById("sugerir-clases").addEventListener("click",async ()=>{
+ const input=document.getElementById("actividad").value.trim();
+ const msg=document.getElementById("mensaje-clases"),list=document.getElementById("sugerencias-clases");
+ list.replaceChildren();list.hidden=true;
+ const text=normal(input);
+ if(text.length<8){msg.textContent="Describe con más detalle los productos o servicios.";return;}
+ const found=new Map();
+ for(const rule of guideRules){
+  if(!rule.terms.some(t=>hasTerm(text,t)))continue;
+  for(const c of rule.choices){
+   if(c.actions&&!c.actions.some(t=>hasTerm(text,t)))continue;
+   if(!found.has(c.n))found.set(c.n,c.reason);
+  }
+ }
+ let catalogResult=null;
+ try{
+  const engine=await import("./niza-engine.js");
+  catalogResult=await engine.searchNice(input,{maxClasses:5});
+ }catch(e){
+  // Until the official catalog is installed, retain the conservative guide.
+  console.info("Catálogo de Niza aún no disponible en esta vista");
+ }
+ const evidence=new Map((catalogResult?.classes||[]).map(x=>[x.n,x]));
+ if(!found.size&&catalogResult?.classes?.length){
+  for(const suggestion of catalogResult.classes.slice(0,3)){
+   if(suggestion.score<8)continue;
+   const official=suggestion.examples[0];
+   found.set(suggestion.n,"Coincidencia textual con el catálogo Niza 2026: "+official.term+
+     " (número de base "+official.base+"). Confirma si describe exactamente tu producto o servicio.");
+  }
+ }
+ if(!found.size){
+  msg.textContent="No podemos identificar una clase con suficiente certeza a partir de esta descripción. Precisa qué producto vendes, qué servicio realizas o si fabricas bajo marca propia; también puedes elegir manualmente una clase.";
+  return;
+ }
+ msg.textContent="Clases orientativas relacionadas con las actividades identificadas. Una misma empresa puede necesitar varias:";
+ for(const [n,reason] of [...found.entries()].slice(0,4)){
+  const btn=document.createElement("button");btn.type="button";btn.className="class-choice";
+  const strong=document.createElement("strong");strong.textContent="Clase "+n+" — "+catalog[n-1][0];
+  const span=document.createElement("span");
+  const ref=evidence.get(n)?.examples?.[0];
+  span.textContent=reason+(ref?" Referencia OMPI: "+ref.term+" (base "+ref.base+").":"")+
+    " Seleccionar esta clase para la consulta.";
+  btn.append(strong,span);
+  btn.addEventListener("click",()=>{
+   clase.value=String(n);clase.dispatchEvent(new Event("change"));
+   msg.textContent="Clase "+n+" seleccionada. Para analizar otras actividades, puedes consultar otras clases por separado.";
+   clase.focus();
+  });
+  list.append(btn);
+ }
+ list.hidden=false;
+});
+form.addEventListener("submit",async event=>{
+ event.preventDefault();if(!form.reportValidity())return;
+ const token=window.turnstile?.getResponse();
+ if(!token){status.textContent="Completa la verificación de seguridad para consultar.";return;}
+ button.disabled=true;result.hidden=true;status.textContent="Consultando MARCANET 2.0…";
+ const marca=form.elements.marca.value.trim(),numero=form.elements.clase.value.trim();
+ try{
+  const response=await fetch("/api/marcas/consulta",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({marca,clase:numero,turnstile_token:token})});
+  const data=await response.json();
+  if(!response.ok||data.ok!==true){status.textContent=(data.mensaje||"No fue posible obtener una búsqueda validada. Intenta nuevamente.")+(data.codigo?" (Código: "+data.codigo+(data.fase?" · Etapa: "+data.fase:"")+(data.detalle_fila?" · Fila: "+data.detalle_fila.fila+" · Campo: "+data.detalle_fila.campo+" · Clase listada: "+data.detalle_fila.clase_listada+" · Expediente: "+(data.detalle_fila.expediente||"no identificado"):"")+")":"");return;}
+  document.getElementById("resumen").textContent="“"+data.marca+"” · Clase "+data.clase;
+  document.getElementById("conteo").textContent=data.total_capturado+" de "+data.total_oficial+" similitudes";
+  document.getElementById("meta").textContent="Origen: "+data.fuente+" · Fecha de consulta: "+new Date(data.fecha_consulta).toLocaleString("es-MX");
+  document.getElementById("advertencia").textContent=data.advertencia;
+  document.getElementById("sin-coincidencias").hidden=data.total_oficial!==0;
+  document.getElementById("tabla-resultados").hidden=data.total_oficial===0;
+  const tbody=document.getElementById("filas");tbody.replaceChildren();
+  for(const r of data.antecedentes){
+   const tr=document.createElement("tr");
+   for(const key of ["orden","denominacion","titular","expediente","registro","clase","estatus"]){const td=document.createElement("td");td.textContent=key==="estatus"&&!r.estatus?"No indicado en listado":key==="titular"&&!r.titular?"No indicado en listado":String(r[key]??"");tr.append(td);}
+   tbody.append(tr);
+  }
+  const subject="Revisión jurídica de "+marca+" / clase "+numero;
+  const body="Hola, Surfing Legals. Solicito revisar los antecedentes de la marca "+marca+" en clase "+numero+". La búsqueda mostró "+data.total_oficial+" similitudes y "+data.total_capturado+" antecedentes visibles. Agradeceré información sobre el análisis jurídico y honorarios.";
+  const mailto="mailto:carlos@surfinglegals.com?subject="+encodeURIComponent(subject)+"&body="+encodeURIComponent(body);
+  document.getElementById("pedir-analisis").href=mailto;document.getElementById("contacto").href=mailto;
+  result.hidden=false;status.textContent="Consulta completada.";result.scrollIntoView({behavior:"smooth",block:"start"});
+ }catch{status.textContent="No pudimos completar la consulta. No mostramos datos simulados.";}
+ finally{button.disabled=false;window.turnstile?.reset();}
+});
+})();
+</script>
+</body></html>
