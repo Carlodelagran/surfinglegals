@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Buscador de marcas IMPI | Surfing Legals</title>
-<meta name="description" content="Consulta antecedentes de marcas en México mediante una búsqueda fonética en MARCANET del IMPI. Revisión jurídica profesional con Surfing Legals.">
+<meta name="description" content="Explora antecedentes marcarios mediante una consulta automatizada a información pública del IMPI. Revisión jurídica profesional con Surfing Legals.">
 <meta name="robots" content="index,follow">
 <link rel="stylesheet" href="../../style.css">
 <style>
@@ -60,13 +60,13 @@ footer{text-align:center;border-top:1px solid #ffffff22;padding:25px;color:#d5d2
 <main>
 <p class="tag">SURFING LEGALS · PROPIEDAD INTELECTUAL</p>
 <h1>Busca antecedentes de <span>tu marca</span></h1>
-<p class="intro">Consulta preliminar de hasta 30 antecedentes fonéticos en MARCANET 2.0, el sistema del IMPI. Esta herramienta muestra resultados de una búsqueda automatizada; la existencia de antecedentes no significa, por sí sola, que tu marca no pueda registrarse.</p>
+<p class="intro">Consulta preliminar de hasta 30 antecedentes fonéticos obtenidos del sistema público de marcas del IMPI. Esta herramienta muestra resultados de una búsqueda automatizada; la existencia de antecedentes no significa, por sí sola, que tu marca no pueda registrarse.</p>
 <div class="layout">
 <section class="panel" aria-labelledby="titulo-busqueda">
 <h2 id="titulo-busqueda">Consulta de antecedentes</h2>
 <form id="form">
 <label for="marca">Denominación que deseas consultar</label>
-<input id="marca" name="marca" required minlength="3" maxlength="100" autocomplete="off" placeholder="Ej. RETRO GAME FEST">
+<input id="marca" name="marca" required minlength="3" maxlength="100" autocomplete="off" placeholder="Ej. MARCA EJEMPLO">
 <div class="class-help" aria-labelledby="clase-ayuda-titulo">
 <h3 id="clase-ayuda-titulo">¿No sabes en qué clase registrar tu marca?</h3>
 <p class="notice">Describe lo que venderás u ofrecerás. Te mostraremos clases para explorar, antes de la búsqueda.</p>
@@ -94,13 +94,13 @@ footer{text-align:center;border-top:1px solid #ffffff22;padding:25px;color:#d5d2
 </aside>
 </div>
 <section class="panel results" id="resultado" hidden aria-live="polite">
-<p class="tag">ANTECEDENTES CAPTURADOS DE MARCANET</p>
+<p class="tag">ANTECEDENTES DE LA CONSULTA PÚBLICA DEL IMPI</p>
 <div class="summary"><h2 id="resumen">Resultados</h2><span id="conteo" class="count"></span></div>
 <p id="meta" class="muted"></p>
 <p id="advertencia" class="notice"></p>
 <p id="sin-coincidencias" class="muted" hidden>El IMPI no reportó similitudes para esta denominación y clase en la consulta realizada. Esto no garantiza que la marca sea registrable.</p>
 <div class="overflow" id="tabla-resultados"><table><thead><tr><th>#</th><th>Denominación</th><th>Titular(es) mostrado(s)</th><th>Expediente</th><th>Registro</th><th>Clase</th><th>Estatus mostrado</th></tr></thead><tbody id="filas"></tbody></table></div>
-<p class="notice">Se presentan hasta 30 antecedentes de la primera página de resultados. Los titulares y estatus se reproducen solo cuando aparecen en el listado; los datos faltantes deben verificarse en el expediente; la consulta no garantiza registrabilidad. <a href="https://marcanet2.impi.gob.mx/fonetica" target="_blank" rel="noopener noreferrer">Consultar MARCANET</a>.</p>
+<p class="notice">Se presentan hasta 30 antecedentes de la primera página de resultados. Los titulares y estatus se reproducen solo cuando aparecen en el listado; los datos faltantes deben verificarse en el expediente; la consulta no garantiza registrabilidad. <a href="https://marcanet2.impi.gob.mx/fonetica" target="_blank" rel="noopener noreferrer">Consultar fuente oficial del IMPI</a>.</p>
 <a id="pedir-analisis" class="cta" href="mailto:carlos@surfinglegals.com?subject=Revisi%C3%B3n%20de%20marca">Solicitar revisión de mis resultados</a>
 </section>
 </main>
@@ -211,7 +211,7 @@ form.addEventListener("submit",async event=>{
  event.preventDefault();if(!form.reportValidity())return;
  const token=window.turnstile?.getResponse();
  if(!token){status.textContent="Completa la verificación de seguridad para consultar.";return;}
- button.disabled=true;result.hidden=true;status.textContent="Consultando MARCANET 2.0…";
+ button.disabled=true;result.hidden=true;status.textContent="Consultando antecedentes en el sistema público del IMPI…";
  const marca=form.elements.marca.value.trim(),numero=form.elements.clase.value.trim();
  try{
   const response=await fetch("/api/marcas/consulta",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({marca,clase:numero,turnstile_token:token})});
