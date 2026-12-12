@@ -14,3 +14,21 @@ La pantalla consulta el último corte cada 30 segundos. Para actualizarlo, Roxan
 Pruebas: `node --test functions/cartera-privada.test.mjs functions/marcanet-fields.test.mjs`.
 
 La contraseña protege página y datos en el servidor. Ocultar enlaces o usar noindex por sí solo no restringe el acceso. No hay dependencia de ChatGPT Sites.
+
+## Evolución del espacio y contrato de datos v2
+
+Se conservan el Pages, la base D1 y el acceso por contraseña. No hay dependencias externas. `index.html`, `style.css` y `app.mjs` presentan los datos; `model.mjs` calcula indicadores y comparaciones. La API admite los cortes v1 existentes y los nuevos v2. No incrustar datos privados en código ni tests.
+
+Cada cliente v2 conserva los campos de v1 y agrega:
+- `relationship`: `direct`, `referred` o null; `lifecycle`: `active`, `inactive` o `excluded`. La clasificación comercial no depende de la temperatura ni del número de asuntos.
+- `sectors`: arreglo de giros confirmados. Vacío significa desconocido.
+- `incomeEvents`: entradas con id único, date YYYY-MM-DD, amount, currency MXN y ownConfirmed true. Son ingresos propios cobrados; no copiar cobros brutos ni deducir participaciones de observaciones ambiguas.
+- `timeEntries`: id, date y minutes de trabajo medido.
+- `engagements`: id y date de contrataciones/encargos, no de movimientos. Solo engagementCoverage true permite interpretar ausencia como cero.
+- `activityEvents`: id y date de movimientos documentales. Caliente: hasta 30 días; templada: hasta 90; fría: último movimiento anterior. No mide interacción ni estado contractual.
+- `members`: id, name y type para personas y sociedades vinculadas. La agrupación administrativa no altera titularidades.
+- `assets`: id único por activo, name, holder, status (registered/application/proposed/toVerify), reference, evidence y fuente. Solo registered entra al gráfico de registros acreditados; no se presume vigencia actual.
+
+No convertir datos ausentes en cero. Los gráficos muestran cobertura conocida y lista de pendientes. El periodo se aplica a ingresos, horas y contrataciones; actividad e inventario se consultan al corte. Los clientes inactivos se muestran bajo filtro explícito. Los IDs originales se conservan en legacyIds y matterIds; los registros fuera de cartera en unassigned.
+
+El esquema permite que Roxana publique nuevos cortes; no implementa sincronización automática ni acceso nuevo. Antes de importar: exportar copia del corte actual, conciliar IDs, revisar fechas/fuentes y evitar sobrescrituras de revisiones ajenas.
