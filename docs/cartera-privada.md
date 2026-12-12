@@ -32,3 +32,9 @@ Cada cliente v2 conserva los campos de v1 y agrega:
 No convertir datos ausentes en cero. Los gráficos muestran cobertura conocida y lista de pendientes. El periodo se aplica a ingresos, horas y contrataciones; actividad e inventario se consultan al corte. Los clientes inactivos se muestran bajo filtro explícito. Los IDs originales se conservan en legacyIds y matterIds; los registros fuera de cartera en unassigned.
 
 El esquema permite que Roxana publique nuevos cortes; no implementa sincronización automática ni acceso nuevo. Antes de importar: exportar copia del corte actual, conciliar IDs, revisar fechas/fuentes y evitar sobrescrituras de revisiones ajenas.
+
+## Vista mínima de presencia
+
+La ruta principal muestra un único nombre grande. Cada 8,5 segundos se desvanece por completo antes de sustituir su texto: nunca se montan dos nombres simultáneos. Se ajusta el tamaño de los nombres largos. Al señalar, enfocar o tocar aparecen cuatro iconos (ingresos propios, tiempo, actividad y contratación); el movimiento y la rotación se detienen mientras se consulta. No se muestran cifras, filtros, gráficas ni menús en esta vista.
+
+La gestión anterior se conserva en `/interno/cartera/gestion/`, sin enlace en la pantalla principal y bajo la misma protección. Allí se mantienen importación, exportación, fichas y análisis. No se modifica el corte guardado ni se elimina ninguna información.
