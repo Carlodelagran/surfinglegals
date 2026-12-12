@@ -38,3 +38,9 @@ El esquema permite que Roxana publique nuevos cortes; no implementa sincronizaci
 La ruta principal muestra un único nombre grande. Cada 8,5 segundos se desvanece por completo antes de sustituir su texto: nunca se montan dos nombres simultáneos. Se ajusta el tamaño de los nombres largos. Al señalar, enfocar o tocar aparecen cuatro iconos (ingresos propios, tiempo, actividad y contratación); el movimiento y la rotación se detienen mientras se consulta. No se muestran cifras, filtros, gráficas ni menús en esta vista.
 
 La gestión anterior se conserva en `/interno/cartera/gestion/`, sin enlace en la pantalla principal y bajo la misma protección. Allí se mantienen importación, exportación, fichas y análisis. No se modifica el corte guardado ni se elimina ninguna información.
+
+## Vista de clientes con desplazamiento
+
+La ruta principal muestra todos los clientes del corte en una columna de nombres grandes, con separación normal de documento. El usuario baja para recorrerlos. Cada nombre alterna suavemente turquesa, morado y magenta; se respeta movimiento reducido. Ya no existe el carrusel ni se sustituyen nombres por tiempo.
+
+La barra derecha permanece fija y muestra ingresos propios cobrados, temperatura documental y registros de PI acreditados del cliente señalado, enfocado o tocado. Al desplazarse se selecciona el nombre visible más cercano al centro. Los datos desconocidos siguen pendientes; no se sustituyen cobros brutos por ingresos propios. La gestión permanece aparte y protegida.
