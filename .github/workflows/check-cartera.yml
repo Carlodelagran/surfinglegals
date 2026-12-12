@@ -1,9 +1,9 @@
 name: Verificar cartera privada
 on:
   pull_request:
-    paths: ['interno/**', 'functions/interno/**', 'functions/_lib/cartera-auth.mjs', 'functions/cartera-privada.test.mjs', '.github/workflows/check-cartera.yml']
+    paths: ['interno/**', 'functions/interno/**', 'functions/_lib/cartera-auth.mjs', 'functions/cartera-privada.test.mjs', 'functions/cartera-model.test.mjs', '.github/workflows/check-cartera.yml']
   push:
-    branches: [feature/cartera-privada]
+    branches: [main, feature/cartera-privada, feature/cartera-espacio-v2]
 permissions:
   contents: read
 jobs:
@@ -14,4 +14,4 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --test functions/cartera-privada.test.mjs functions/marcanet-fields.test.mjs
+      - run: node --test functions/cartera-privada.test.mjs functions/cartera-model.test.mjs functions/marcanet-fields.test.mjs
