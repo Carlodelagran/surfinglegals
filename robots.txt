@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
+Disallow: /interno/
 
 Sitemap: https://surfinglegals.com/sitemap.xml
