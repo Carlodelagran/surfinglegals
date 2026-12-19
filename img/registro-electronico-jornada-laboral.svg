@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900" role="img" aria-labelledby="t d">
+<title id="t">Registro electrónico de la jornada laboral</title><desc id="d">Reloj de control horario, terminal de identificación y registro digital conectados mediante líneas en cian y magenta.</desc>
+<defs>
+<radialGradient id="bg"><stop stop-color="#222653"/><stop offset="1" stop-color="#060c22"/></radialGradient>
+<linearGradient id="a" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#22edff"/><stop offset=".5" stop-color="#7d61ff"/><stop offset="1" stop-color="#e72efc"/></linearGradient>
+<filter id="g"><feGaussianBlur stdDeviation="11"/></filter>
+<pattern id="grid" width="80" height="80" patternUnits="userSpaceOnUse"><path d="M80 0H0V80" fill="none" stroke="#6575be" stroke-opacity=".085" stroke-width="1"/></pattern>
+</defs>
+<rect width="1600" height="900" fill="url(#bg)"/><rect width="1600" height="900" fill="url(#grid)"/>
+<g fill="none" stroke="#28dbff" stroke-width="2" opacity=".18"><circle cx="800" cy="450" r="180"/><circle cx="800" cy="450" r="280"/><circle cx="800" cy="450" r="380"/></g>
+<g fill="none" stroke="url(#a)" stroke-width="4" opacity=".62"><path d="M338 450H1262M450 230L800 450L1150 230M450 670L800 450L1150 670M800 110V790"/></g>
+<g fill="#111a3c" stroke="url(#a)" stroke-width="4"><path d="M450 192l33 19v38l-33 19-33-19v-38z"/><path d="M1150 192l33 19v38l-33 19-33-19v-38z"/><path d="M450 632l33 19v38l-33 19-33-19v-38z"/><path d="M1150 632l33 19v38l-33 19-33-19v-38z"/></g>
+<g fill="#2ceaff"><circle cx="450" cy="230" r="6"/><circle cx="1150" cy="230" r="6"/><circle cx="450" cy="670" r="6"/><circle cx="1150" cy="670" r="6"/></g>
+<!-- Terminal de identificación -->
+<g transform="translate(132 296)">
+<rect x="0" y="0" width="250" height="308" rx="22" fill="#101c40" stroke="#2ee3ff" stroke-width="4"/>
+<rect x="20" y="20" width="210" height="158" rx="11" fill="#09112b" stroke="#2ee3ff" stroke-opacity=".6" stroke-width="3"/>
+<g stroke="#25e6fb" stroke-width="4" stroke-linecap="round" fill="none" opacity=".94"><path d="M75 57V42h18M175 57V42h-18M75 141v15h18M175 141v15h-18"/>
+<circle cx="125" cy="82" r="25"/><path d="M86 135q4-34 39-34t39 34"/></g>
+<rect x="65" y="202" width="120" height="77" rx="11" fill="#182751" stroke="#7e8de9" stroke-width="2"/>
+<g transform="translate(125 239)" fill="none" stroke="#2ceaff" stroke-width="4" stroke-linecap="round"><path d="M-23 0q0-24 23-24t23 24"/><path d="M-15 9V0q0-15 15-15T15 0v10"/><path d="M-7 18V0a7 7 0 0 1 14 0v18"/><path d="M0 4v16"/></g>
+<circle cx="125" cy="193" r="3.5" fill="#24e9c7"/>
+</g>
+<!-- Reloj central -->
+<g transform="translate(800 450)">
+<circle r="248" fill="#101332" stroke="url(#a)" stroke-width="16" opacity=".65" filter="url(#g)"/>
+<circle r="242" fill="#0a102a" stroke="url(#a)" stroke-width="6"/>
+<circle r="216" fill="none" stroke="#8169d3" stroke-width="2" opacity=".52"/>
+<g stroke="#a8b3ef" stroke-width="4" stroke-linecap="round" opacity=".72">
+<path d="M0 -192V-178" transform="rotate(0)"/><path d="M0 -192V-178" transform="rotate(30)"/><path d="M0 -192V-178" transform="rotate(60)"/><path d="M0 -192V-178" transform="rotate(90)"/><path d="M0 -192V-178" transform="rotate(120)"/><path d="M0 -192V-178" transform="rotate(150)"/><path d="M0 -192V-178" transform="rotate(180)"/><path d="M0 -192V-178" transform="rotate(210)"/><path d="M0 -192V-178" transform="rotate(240)"/><path d="M0 -192V-178" transform="rotate(270)"/><path d="M0 -192V-178" transform="rotate(300)"/><path d="M0 -192V-178" transform="rotate(330)"/>
+</g>
+<g stroke="#2ceaff" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M0 -121V0L103 62" stroke-width="12"/><path d="M0 0L-101 95" stroke="#e72efc" stroke-width="5"/></g>
+<circle r="16" fill="#7d61ff" stroke="#2ceaff" stroke-width="4"/>
+<g transform="translate(163 164)"><path d="M0 -59L52 -38V3Q47 48 0 68Q-47 48 -52 3V-38Z" fill="#101c43" stroke="#33edfa" stroke-width="4"/><path d="M-23 0L-7 16L25 -17" stroke="#33edfa" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g>
+</g>
+<!-- Registro de jornada digital -->
+<g transform="translate(1218 296)">
+<rect width="250" height="308" rx="20" fill="#171536" stroke="#da3cff" stroke-width="4"/>
+<rect x="24" y="25" width="202" height="258" rx="9" fill="#101333" stroke="#9259d4" stroke-width="2"/>
+<path d="M24 86H226" stroke="#da3cff" stroke-opacity=".5" stroke-width="3"/>
+<g stroke="#e340fc" stroke-width="5" stroke-linecap="round"><path d="M50 53h65m-65 13h42"/><circle cx="194" cy="60" r="10" fill="none"/></g>
+<g transform="translate(46 112)"><circle cx="14" cy="14" r="13" fill="#17254f" stroke="#2ceaff" stroke-width="3"/><path d="M8 14l4 5 8-10" stroke="#2ceaff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M42 7H152M42 20H118" stroke="#9fa7e9" stroke-width="4" stroke-opacity=".7" stroke-linecap="round"/></g><g transform="translate(46 162)"><circle cx="14" cy="14" r="13" fill="#17254f" stroke="#e340fc" stroke-width="3"/><path d="M8 14l4 5 8-10" stroke="#e340fc" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M42 7H152M42 20H118" stroke="#9fa7e9" stroke-width="4" stroke-opacity=".7" stroke-linecap="round"/></g><g transform="translate(46 212)"><circle cx="14" cy="14" r="13" fill="#17254f" stroke="#2ceaff" stroke-width="3"/><path d="M8 14l4 5 8-10" stroke="#2ceaff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M42 7H152M42 20H118" stroke="#9fa7e9" stroke-width="4" stroke-opacity=".7" stroke-linecap="round"/></g>
+</g>
+</svg>
